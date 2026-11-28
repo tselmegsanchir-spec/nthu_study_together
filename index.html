@@ -93,7 +93,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC"
   <div id="tour-filters" class="grid sm:grid-cols-3 gap-3">
    <select id="f-mode" class="inp" onchange="renderLobby()"><option value="all" data-i="f_mall"></option><option value="strict" data-i="m_strict"></option><option value="social" data-i="m_social"></option></select>
    <select id="f-gender" class="inp" onchange="renderLobby()"><option value="all" data-i="f_gall"></option><option value="same" data-i="f_gsame"></option><option value="opp" data-i="f_gopp"></option></select>
-   <select id="f-loc" class="inp" onchange="renderLobby()"><option value="all" data-i="f_lall"></option><option value="main" data-i="loc_main"></option><option value="nanda" data-i="loc_nanda"></option></select>
+   <select id="f-loc" class="inp" onchange="renderLobby()"><option value="all" data-i="f_lall"></option><option value="main" data-i="loc_main"></option><option value="hs" data-i="loc_hs"></option></select>
   </div>
  </div>
  <div id="lobby" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -183,7 +183,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC"
  <h3 class="text-lg font-bold" data-i="su_t"></h3>
  <select id="su-mode" class="inp"><option value="strict" data-i="m_strict"></option><option value="social" data-i="m_social"></option></select>
  <select id="su-gender" class="inp"><option value="all" data-i="f_gall"></option><option value="same" data-i="f_gsame"></option><option value="opp" data-i="f_gopp"></option></select>
- <select id="su-loc" class="inp"><option value="main" data-i="loc_main"></option><option value="nanda" data-i="loc_nanda"></option></select>
+ <select id="su-loc" class="inp"><option value="main" data-i="loc_main"></option><option value="hs" data-i="loc_hs"></option></select>
  <button class="btn-p w-full" onclick="findMatch()" data-i="su_find"></button>
  <button class="btn-g w-full" onclick="closeModal('m-setup')" data-i="cancel"></button>
 </div></div>
@@ -198,7 +198,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC"
 <div id="m-post" class="modal hidden"><div class="mbox">
  <h3 class="text-lg font-bold" data-i="po_t"></h3>
  <select id="po-mode" class="inp"><option value="strict" data-i="m_strict"></option><option value="social" data-i="m_social"></option></select>
- <select id="po-loc" class="inp"><option value="main" data-i="loc_main"></option><option value="nanda" data-i="loc_nanda"></option></select>
+ <select id="po-loc" class="inp"><option value="main" data-i="loc_main"></option><option value="hs" data-i="loc_hs"></option></select>
  <input id="po-topic" class="inp" maxlength="60" data-p="po_topic">
  <button class="btn-p w-full" onclick="submitPost()" data-i="po_go"></button>
  <button class="btn-g w-full" onclick="closeModal('m-post')" data-i="cancel"></button>
@@ -277,7 +277,7 @@ s_streak:'Current streak',s_title:'Current title',s_rating:'Peer rating',s_freez
 how_t:'How it works',h1t:'Pick a mode',h1d:'Strict Study (50/10) or Study & Social (50/15), plus optional filters.',h2t:'Check in side by side',h2d:'Sit together and swap codes. The timer starts only after you enter your buddy’s code.',h3t:'Focus, then break',h3d:'50 quiet minutes, then rest or chat together.',
 l_title:'📋 Study Lobby',l_desc:'Find a study partner in the NTHU libraries',l_post:'➕ Post a session',
 f_mall:'All modes',f_gall:'Any gender',f_gsame:'Same gender',f_gopp:'Opposite gender',f_lall:'All libraries',
-m_strict:'Strict Study (50/10)',m_social:'Study & Social (50/15)',loc_main:'Main Library (總圖)',loc_nanda:'Nanda Library (南大)',
+m_strict:'Strict Study (50/10)',m_social:'Study & Social (50/15)',loc_main:'Main Library (總圖)',loc_hs:'HS Branch (人社分館)',
 l_join:'Match & sit together',l_empty:'No sessions match your filters. Post your own!',l_mine:'Your post',
 su_t:'⚡ Quick Match',su_find:'Find a buddy',cancel:'Cancel',po_t:'Post a study session',po_topic:'What are you working on?',po_go:'Publish',
 qr_t:'📲 Check in side by side',qr_d:'Chat below to find each other. When you meet, scan your buddy’s QR or type the code on their screen.',qr_your:'Your code',qr_enter:'Buddy’s 6-digit code',qr_ok:'Start session',qr_sim:'⚡ (Test) Fill in buddy’s code',qr_bad:'Wrong code. Check your buddy’s screen.',
@@ -336,7 +336,7 @@ s_streak:'連續讀書天數',s_title:'目前稱號',s_rating:'同儕評分',s_f
 how_t:'使用方式',h1t:'選擇模式',h1d:'嚴格讀書 (50/10) 或 讀書＋社交 (50/15)，可加上篩選條件。',h2t:'並肩簽到',h2d:'坐在一起並交換代碼。輸入夥伴的代碼後才開始計時。',h3t:'專注，然後休息',h3d:'安靜專注 50 分鐘，之後一起休息或聊天。',
 l_title:'📋 讀書大廳',l_desc:'尋找清大圖書館的讀書夥伴',l_post:'➕ 發起揪團',
 f_mall:'所有模式',f_gall:'性別不限',f_gsame:'同性別',f_gopp:'異性別',f_lall:'所有圖書館',
-m_strict:'嚴格讀書 (50/10)',m_social:'讀書＋社交 (50/15)',loc_main:'總圖書館',loc_nanda:'南大校區圖書館',
+m_strict:'嚴格讀書 (50/10)',m_social:'讀書＋社交 (50/15)',loc_main:'總圖書館',loc_hs:'人社分館',
 l_join:'配對並一起坐',l_empty:'沒有符合條件的揪團，自己發起一個吧！',l_mine:'你的揪團',
 su_t:'⚡ 快速配對',su_find:'尋找夥伴',cancel:'取消',po_t:'發起讀書揪團',po_topic:'你在讀什麼？',po_go:'發佈',
 qr_t:'📲 並肩簽到',qr_d:'先在下方聊天找到彼此。碰面後，掃描夥伴的 QR 或輸入對方螢幕上的代碼。',qr_your:'你的代碼',qr_enter:'夥伴的 6 位數代碼',qr_ok:'開始讀書',qr_sim:'⚡ (測試) 自動填入夥伴代碼',qr_bad:'代碼錯誤，請確認夥伴的螢幕。',
@@ -411,7 +411,7 @@ if(db){
  db.ref('.info/serverTimeOffset').on('value',x=>offset=x.val()||0);
  db.ref('.info/connected').on('value',x=>{if(x.val()){const r=db.ref('presence/'+mySessionId);r.onDisconnect().remove();r.set(!!ses)}});
  db.ref('presence').on('value',x=>{online=x.numChildren();studying=0;x.forEach(c=>{if(c.val()===true)studying++});showLive()});
- db.ref('lobby').on('value',snap=>{lobby=[];snap.forEach(c=>{const d=c.val();lobby.push({fbKey:c.key,uid:d.uid,rid:d.rid,ts:d.ts,quick:d.quick,rs:d.rs,rn:d.rn,me:d.uid===mySessionId,code:d.code,n:d.n,d:d.d,m:d.m,l:d.l,a:d.a,topic:d.topic})});renderLobby()});
+ db.ref('lobby').on('value',snap=>{lobby=[];snap.forEach(c=>{const d=c.val();lobby.push({fbKey:c.key,uid:d.uid,rid:d.rid,ts:d.ts,quick:d.quick,rs:d.rs,rn:d.rn,me:d.uid===mySessionId,code:d.code,n:d.n,d:d.d,m:d.m,l:d.l=='nanda'?'hs':d.l,a:d.a,topic:d.topic})});renderLobby()});
 }
 const setStudying=v=>{if(db)db.ref('presence/'+mySessionId).set(v)};
 
