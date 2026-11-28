@@ -1,0 +1,7 @@
+pypdf
+numpy
+scikit-learn
+gradio
+aisuite[groq]
+sentence-transformers
+reportlab   # tests only

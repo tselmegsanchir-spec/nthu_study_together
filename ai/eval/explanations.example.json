@@ -1,0 +1,6 @@
+[
+ {"concept": "Pipeline", "page": 1, "passage": "A pipeline splits work into stages. Each stage handles one step of an instruction.",
+  "answer": "A pipeline splits an instruction into stages so several instructions are in progress at once.", "label": "correct"},
+ {"concept": "Pipeline", "page": 1, "passage": "A pipeline splits work into stages. Each stage handles one step of an instruction.",
+  "answer": "It is a pipe that moves data.", "label": "wrong"}
+]
