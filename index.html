@@ -100,11 +100,19 @@ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC"
    <button id="tour-post" class="btn-p" onclick="openModal('m-post')" data-i="l_post"></button>
   </div>
   <div id="tour-filters" class="grid sm:grid-cols-3 gap-3">
-   <select id="f-mode" class="inp" onchange="renderLobby()"><option value="all" data-i="f_mall"></option><option value="strict" data-i="m_strict"></option><option value="social" data-i="m_social"></option></select>
-   <select id="f-gender" class="inp" onchange="renderLobby()"><option value="all" data-i="f_gall"></option><option value="same" data-i="f_gsame"></option><option value="opp" data-i="f_gopp"></option></select>
-   <select id="f-loc" class="inp" onchange="renderLobby()"><option value="all" data-i="f_lall"></option><option value="main" data-i="loc_main"></option><option value="hs" data-i="loc_hs"></option></select>
+   <select id="f-mode" class="inp" onchange="renderLobby();renderPlans()"><option value="all" data-i="f_mall"></option><option value="strict" data-i="m_strict"></option><option value="social" data-i="m_social"></option></select>
+   <select id="f-gender" class="inp" onchange="renderLobby();renderPlans()"><option value="all" data-i="f_gall"></option><option value="same" data-i="f_gsame"></option><option value="opp" data-i="f_gopp"></option></select>
+   <select id="f-loc" class="inp" onchange="renderLobby();renderPlans()"><option value="all" data-i="f_lall"></option><option value="main" data-i="loc_main"></option><option value="hs" data-i="loc_hs"></option></select>
   </div>
  </div>
+ <div class="card space-y-3">
+  <div class="flex flex-wrap justify-between items-center gap-3">
+   <div><h2 class="text-lg font-bold" data-i="pl_title"></h2><p class="text-xs text-gray-500" data-i="pl_desc"></p></div>
+   <button id="tour-plan" class="btn-p" onclick="openPlan()" data-i="pl_new"></button>
+  </div>
+  <div id="plans" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+ </div>
+ <h3 class="font-bold" data-i="pl_now"></h3>
  <div id="lobby" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 </section>
 
@@ -195,6 +203,18 @@ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC"
  <select id="su-loc" class="inp"><option value="main" data-i="loc_main"></option><option value="hs" data-i="loc_hs"></option></select>
  <button class="btn-p w-full" onclick="findMatch()" data-i="su_find"></button>
  <button class="btn-g w-full" onclick="closeModal('m-setup')" data-i="cancel"></button>
+</div></div>
+
+<div id="m-plan" class="modal hidden"><div class="mbox">
+ <h3 class="text-lg font-bold" data-i="pl_new"></h3>
+ <p class="text-xs text-gray-400" data-i="pl_form_d"></p>
+ <select id="pl-day" class="inp"></select>
+ <input id="pl-time" type="time" class="inp" value="14:00">
+ <select id="pl-mode" class="inp"><option value="strict" data-i="m_strict"></option><option value="social" data-i="m_social"></option></select>
+ <select id="pl-loc" class="inp"><option value="main" data-i="loc_main"></option><option value="hs" data-i="loc_hs"></option></select>
+ <input id="pl-topic" class="inp" maxlength="60" data-p="po_topic">
+ <button class="btn-p w-full" onclick="submitPlan()" data-i="pl_go"></button>
+ <button class="btn-g w-full" onclick="closeModal('m-plan')" data-i="cancel"></button>
 </div></div>
 
 <div id="m-noroom" class="modal hidden"><div class="mbox">
@@ -334,7 +354,7 @@ c_link:'Share my score with my last study buddy',c_save:'Save result',c_json:'Pa
 c_need:'Please enter a score from 0 to 100.',c_saved:'Result saved ✅',c_offline:'Could not reach the database. The result is kept on this device.',
 c_day:'Day details',c_nothing:'Nothing recorded on this day.',c_sess:'{m} min focused{b}',c_res:'{s} · {p}% · {g}',c_goal_ok:'goal done',c_goal_no:'goal not done',c_missed:'missed',
 c_review_t:'🔁 Review next time',c_review_d:'Topics you missed in the last 8 days, to review again:',c_review_none:'No topics to review. Nice!',
-c_wd:'Su,Mo,Tu,We,Th,Fr,Sa',l_del:'Delete my room',l_deleted:'Room deleted.',
+c_wd:'Su,Mo,Tu,We,Th,Fr,Sa',pl_title:'🗓 Study Plans',pl_desc:'Announce when and where you will study. One partner can say "I\'m in", then you meet and check in with the QR code.',pl_new:'➕ Plan a session',pl_now:'🟢 Sitting right now',pl_form_d:'Pick the time you will be at the library. A partner can join your plan (1 partner per plan).',pl_go:'Publish plan',pl_today:'Today',pl_tmr:'Tomorrow',pl_in:'✅ I\'m in',pl_leave:'Leave plan',pl_cancel:'Cancel my plan',pl_cancelled:'Plan cancelled.',pl_posted:'Plan published!',pl_joined:'You joined the plan. See you there!',pl_taken:'Someone else just took this plan.',pl_left:'You left the plan.',pl_empty:'No plans yet. Publish yours!',pl_wait:'⏳ Waiting for a partner',pl_with:'🤝 Partner: {n}',pl_mine:'Your plan',pl_open:'📲 Open check-in',pl_go_now:'🤝 Join now',pl_soon:'⏰ Your study plan starts soon! Open the Study Lobby.',pl_past:'Pick a time in the future (within 48 hours).',pl_max:'You already have 3 active plans.',pl_err:'Could not save the plan. Try again.',pl_hint_open:'Check-in opens 10 min before the start time.',pl_wait_host:'Waiting for your partner to open check-in…',l_del:'Delete my room',l_deleted:'Room deleted.',
 t13:'Coach & Calendar 🎯|After studying, the Coach quizzes you from your own notes. Save your score here to fill the calendar. Your buddy sees only the score.',
 ru6:'<b>Coach results:</b> your buddy sees only your score and whether you finished your goal. Your notes and answers stay private. There is no public ranking.'},
 zh:{n_home:'🏠 首頁',n_lobby:'📋 讀書大廳',n_profile:'👤 個人檔案',n_rules:'📖 規範',
@@ -393,7 +413,7 @@ c_link:'把分數分享給我最近的讀書夥伴',c_save:'儲存成績',c_json
 c_need:'請輸入 0 到 100 的分數。',c_saved:'成績已儲存 ✅',c_offline:'無法連上資料庫，成績保存在這個裝置上。',
 c_day:'當日紀錄',c_nothing:'這天沒有紀錄。',c_sess:'專注 {m} 分鐘{b}',c_res:'{s} · {p}% · {g}',c_goal_ok:'目標完成',c_goal_no:'目標未完成',c_missed:'答錯',
 c_review_t:'🔁 下次複習',c_review_d:'最近 8 天答錯的主題，建議再複習：',c_review_none:'沒有需要複習的主題，太棒了！',
-c_wd:'日,一,二,三,四,五,六',l_del:'刪除我的房間',l_deleted:'房間已刪除。',
+c_wd:'日,一,二,三,四,五,六',pl_title:'🗓 讀書計畫',pl_desc:'先公告你何時、在哪裡讀書。一位夥伴按「我要去」，到時候見面並用 QR 碼報到。',pl_new:'➕ 發起計畫',pl_now:'🟢 現在就坐著的人',pl_form_d:'選擇你會到圖書館的時間。每個計畫可有 1 位夥伴加入。',pl_go:'發布計畫',pl_today:'今天',pl_tmr:'明天',pl_in:'✅ 我要去',pl_leave:'退出計畫',pl_cancel:'取消我的計畫',pl_cancelled:'計畫已取消。',pl_posted:'計畫已發布！',pl_joined:'你已加入計畫，到時見！',pl_taken:'這個計畫剛被別人加入了。',pl_left:'你已退出計畫。',pl_empty:'目前沒有計畫，發布你的吧！',pl_wait:'⏳ 等待夥伴',pl_with:'🤝 夥伴：{n}',pl_mine:'你的計畫',pl_open:'📲 開啟報到',pl_go_now:'🤝 立即加入',pl_soon:'⏰ 你的讀書計畫快開始了！請打開讀書大廳。',pl_past:'請選擇未來 48 小時內的時間。',pl_max:'你已有 3 個進行中的計畫。',pl_err:'無法儲存計畫，請再試一次。',pl_hint_open:'開始前 10 分鐘開放報到。',pl_wait_host:'等待夥伴開啟報到…',l_del:'刪除我的房間',l_deleted:'房間已刪除。',
 t13:'小教練與日曆 🎯|讀完書後，小教練會根據你自己的筆記出題。在這裡儲存分數就能填滿日曆，夥伴只會看到分數。',
 ru6:'<b>小教練成績：</b>夥伴只會看到你的分數和是否完成目標，你的筆記與答案保持私密，也沒有公開排行榜。'}
 };
@@ -411,7 +431,7 @@ const AV=[
  {id:'BobaLover',f:'boba',g:'f',k:'av4'},{id:'CreativeDesign',f:'creative',g:'f',k:'av5'},{id:'FocusAchiever',f:'focus',g:'f',k:'av6'}];
 const img=(a,c)=>`<img class="${c||''}" alt="" src="images/avatar-${a.f}.png" onerror="this.onerror=null;this.src='https://api.dicebear.com/7.x/bottts/svg?seed=${a.id}'">`;
 let coachRef=null,pairRefs=[],pairData=null,pairDays={},calM=new Date(),calSel='';calM.setDate(1);
-let ses=null,sd=null,sref=null,chatRef=null,pending=null,rate=5,lastPh='',offset=0,online=0,studying=0,lobby=[],view='home';
+let ses=null,sd=null,sref=null,chatRef=null,pending=null,rate=5,lastPh='',offset=0,online=0,studying=0,lobby=[],plans=[],view='home';
 const mySessionId=(()=>{let u=sessionStorage.getItem('uid');if(!u){u=Math.random().toString(36).slice(2,10);sessionStorage.setItem('uid',u)}return u})();
 const DEMO=location.search.includes('demo');   // add ?demo to the URL = timer runs x60
 const now=()=>Date.now()+offset;
@@ -420,7 +440,8 @@ if(db){
  db.ref('.info/serverTimeOffset').on('value',x=>offset=x.val()||0);
  db.ref('.info/connected').on('value',x=>{if(x.val()){const r=db.ref('presence/'+mySessionId);r.onDisconnect().remove();r.set(!!ses)}});
  db.ref('presence').on('value',x=>{online=x.numChildren();studying=0;x.forEach(c=>{if(c.val()===true)studying++});showLive()});
- db.ref('lobby').on('value',snap=>{lobby=[];snap.forEach(c=>{const d=c.val();lobby.push({fbKey:c.key,uid:d.uid,rid:d.rid,ts:d.ts,quick:d.quick,rs:d.rs,rn:d.rn,me:d.uid===mySessionId,code:d.code,n:d.n,d:d.d,m:d.m,l:d.l=='nanda'?'hs':d.l,a:d.a,topic:d.topic})});renderLobby()});
+ db.ref('lobby').on('value',snap=>{lobby=[];snap.forEach(c=>{const d=c.val();lobby.push({fbKey:c.key,uid:d.uid,rid:d.rid,ts:d.ts,quick:d.quick,rs:d.rs,rn:d.rn,me:d.uid===mySessionId,code:d.code,n:d.n,d:d.d,m:d.m,l:d.l=='nanda'?'hs':d.l,a:d.a,topic:d.topic,plan:d.plan||null,pp:d.pp||null})});renderLobby()});
+ db.ref('plans').on('value',snap=>{plans=[];snap.forEach(c=>{const d=c.val();if(d&&d.at)plans.push(Object.assign({id:c.key},d))});renderPlans();checkPlans()});
 }
 const setStudying=v=>{if(db)db.ref('presence/'+mySessionId).set(v)};
 
@@ -472,7 +493,7 @@ function applyLang(){
  document.querySelectorAll('[data-h]').forEach(e=>e.innerHTML=t(e.dataset.h));
  document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));
  $('lg').textContent=S.lang=='en'?'🌐 EN / 繁中':'🌐 繁中 / EN';
- renderLobby();renderProfile();renderStats();renderSes();showLive();renderAuth();if(view=='coach')renderCoach();
+ renderLobby();renderPlans();renderProfile();renderStats();renderSes();showLive();renderAuth();if(view=='coach')renderCoach();
 }
 function toggleLang(){S.lang=S.lang=='en'?'zh':'en';save();applyLang()}
 function toast(m){const d=document.createElement('div');d.className='card !py-3 text-sm text-center shadow-lg border-nthu-500/40';d.textContent=m;$('toasts').append(d);setTimeout(()=>d.remove(),3500)}
@@ -483,7 +504,7 @@ function showLive(){$('live').textContent=t('live_n').replace('{s}',studying).re
 function renderLobby(){
  const fm=$('f-mode').value,fg=$('f-gender').value,fl=$('f-loc').value,me=AV[S.av].g;
 const fresh=x=>x.me||(now()-(x.ts||0))<3*36e5;   // rooms older than 3 hours are hidden
- const list=lobby.filter(x=>fresh(x)&&(fm=='all'||x.m==fm)&&(fl=='all'||x.l==fl)&&(fg=='all'||(fg=='same')==(AV[x.a].g==me)));
+ const list=lobby.filter(x=>fresh(x)&&(!x.plan||x.me||x.pp===rid())&&(fm=='all'||x.m==fm)&&(fl=='all'||x.l==fl)&&(fg=='all'||(fg=='same')==(AV[x.a].g==me)));
  $('lobby').innerHTML=list.length?list.map(x=>`
  <div class="card space-y-3">
   <div class="flex items-center gap-3">
@@ -501,6 +522,104 @@ function deleteRoom(key){
  if(pending&&pending.key==key)closeModal('m-qr');toast(t('l_deleted'));
 }
 const inSes=()=>{if(ses){toast(t('in_ses'));show('session');return true}return false};
+
+
+/* ---------- STUDY PLANS (announce a time, a partner joins, meet and check in) ---------- */
+const PLAN_OPEN=10*6e4,PLAN_LATE=30*6e4,PLAN_MAX=48*36e5;
+const pad2=n=>String(n).padStart(2,'0');
+const myPlan=p=>p.rid===rid(), amPartner=p=>!!(p.partner&&p.partner.rid===rid());
+const planLive=p=>p.at+PLAN_LATE>now();                       // hidden 30 min after the start time
+const planOpenNow=p=>now()>=p.at-PLAN_OPEN&&now()<=p.at+PLAN_LATE;
+function planWhen(at){
+ const d=new Date(at),n=new Date(),ds=x=>x.getFullYear()*1e4+x.getMonth()*100+x.getDate();
+ const tm=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
+ const day=ds(d)==ds(n)?t('pl_today'):ds(d)==ds(tm)?t('pl_tmr'):(d.getMonth()+1)+'/'+d.getDate();
+ return day+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+}
+function openPlan(){
+ if(inSes())return;
+ const n=new Date(),tm=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
+ $('pl-day').innerHTML=`<option value="${iso(n)}">${t('pl_today')}</option><option value="${iso(tm)}">${t('pl_tmr')}</option>`;
+ const h=new Date(Date.now()+36e5);$('pl-time').value=pad2(h.getHours())+':00';
+ $('pl-topic').value='';openModal('m-plan');
+}
+function planAt(day,time){   // local date + time -> epoch ms (NaN when invalid)
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!/^\d{2}:\d{2}$/.test(time))return NaN;
+ const [y,m,d]=day.split('-').map(Number),[hh,mm]=time.split(':').map(Number);
+ return new Date(y,m-1,d,hh,mm,0,0).getTime();
+}
+function submitPlan(){
+ if(!db)return toast('Firebase offline');
+ const at=planAt($('pl-day').value,$('pl-time').value);
+ if(!(at>now()&&at<=now()+PLAN_MAX))return toast(t('pl_past'));
+ if(plans.filter(p=>myPlan(p)&&planLive(p)).length>=3)return toast(t('pl_max'));
+ const topic=$('pl-topic').value.trim()||'—';
+ db.ref('plans').push({rid:rid(),n:myName(),a:S.av,rs:agg&&agg.n?+(agg.sum/agg.n).toFixed(1):null,rn:agg&&agg.n?agg.n:null,
+  m:$('pl-mode').value,l:$('pl-loc').value,topic,at,ts:Date.now()},err=>{
+   if(err)return toast(t('pl_err'));toast(t('pl_posted'));});
+ closeModal('m-plan');
+}
+function joinPlan(id){
+ if(!db)return;const p=plans.find(x=>x.id==id);if(!p||myPlan(p)||!planLive(p))return;
+ db.ref('plans/'+id+'/partner').transaction(cur=>cur?undefined:{rid:rid(),n:myName(),a:S.av,ts:Date.now()},
+  (err,ok)=>toast(t(err||!ok?'pl_taken':'pl_joined')));
+}
+function leavePlan(id){
+ if(!db)return;
+ db.ref('plans/'+id+'/partner').transaction(cur=>cur&&cur.rid===rid()?null:undefined,(err,ok)=>{if(ok)toast(t('pl_left'))});
+}
+function cancelPlan(id){
+ if(!db)return;const p=plans.find(x=>x.id==id);
+ if(p&&p.room&&lobby.some(x=>x.fbKey==p.room))deleteRoom(p.room);
+ db.ref('plans/'+id).remove();toast(t('pl_cancelled'));
+}
+function planRoom(p){return p.room&&lobby.find(x=>x.fbKey==p.room&&x.plan==p.id)||null}
+function openPlanRoom(id){
+ const p=plans.find(x=>x.id==id);if(!p||!myPlan(p)||!p.partner||inSes())return;
+ const r=planRoom(p);if(r)return join(r.fbKey);
+ if(!planOpenNow(p))return toast(t('pl_hint_open'));
+ createRoom(p.m,p.l,p.topic,false,p);
+}
+function renderPlans(){
+ const el=$('plans');if(!el)return;
+ const fm=$('f-mode').value,fg=$('f-gender').value,fl=$('f-loc').value,me=AV[S.av].g;
+ const list=plans.filter(p=>planLive(p)&&p.at<=now()+PLAN_MAX+6e4&&
+   (myPlan(p)||amPartner(p)||(!p.partner&&(fm=='all'||p.m==fm)&&(fl=='all'||p.l==fl)&&(fg=='all'||(fg=='same')==(AV[p.a]&&AV[p.a].g==me)))))
+  .sort((a,b)=>a.at-b.at);
+ el.innerHTML=list.length?list.map(p=>{
+  const mine=myPlan(p),par=amPartner(p),room=planRoom(p),open=planOpenNow(p),av=AV[p.a]||AV[0];
+  let act='';
+  if(mine){
+   act=p.partner?(room?`<button class="btn-p w-full" onclick="openPlanRoom('${p.id}')">📲 ${t('qr_t')}</button>`
+     :open?`<button class="btn-p w-full" onclick="openPlanRoom('${p.id}')">${t('pl_open')}</button>`:`<div class="text-xs text-gray-400">${t('pl_hint_open')}</div>`):'';
+   act+=`<button class="btn-g w-full !text-red-500" onclick="cancelPlan('${p.id}')">🗑 ${t('pl_cancel')}</button>`;
+  }else if(par){
+   act=room?`<button class="btn-p w-full" onclick="join('${room.fbKey}')">${t('pl_go_now')}</button>`
+     :`<div class="text-xs text-gray-400">${open?t('pl_wait_host'):t('pl_hint_open')}</div>`;
+   act+=`<button class="btn-g w-full" onclick="leavePlan('${p.id}')">${t('pl_leave')}</button>`;
+  }else act=`<button class="btn-p w-full" onclick="joinPlan('${p.id}')">${t('pl_in')}</button>`;
+  return `<div class="card space-y-3">
+  <div class="flex items-center gap-3">
+   <div class="w-11 h-11 rounded-full overflow-hidden border-2 border-nthu-500">${img(av,'w-full h-full')}</div>
+   <div><b class="text-sm">${mine?t('pl_mine'):esc(p.n||'NTHU Student')}</b><div class="text-xs text-gray-400">${t('loc_'+p.l)}${p.rn?' · ⭐ '+p.rs+' ('+p.rn+')':''}</div></div>
+  </div>
+  <div class="text-lg font-bold text-nthu-500">🕒 ${planWhen(p.at)}</div>
+  <div class="text-xs">📌 ${t('m_'+p.m)}</div>
+  <div class="text-xs text-gray-400">📖 ${esc(p.topic||'—')}</div>
+  <div class="text-xs">${p.partner?t('pl_with').replace('{n}',esc(mine?p.partner.n||'':p.n||'')):t('pl_wait')}</div>
+  ${act}</div>`}).join(''):`<p class="text-sm text-gray-400 col-span-full">${t('pl_empty')}</p>`;
+}
+/* reminder + cleanup, checked on every plans update and every 30 s */
+function checkPlans(){
+ if(!db)return;
+ plans.forEach(p=>{
+  if(p.at+3*36e5<now()&&myPlan(p))db.ref('plans/'+p.id).remove();   // own plan long past: clean up
+  if(p.partner&&(myPlan(p)||amPartner(p))&&planOpenNow(p)){
+   const k='pn_'+p.id;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');toast(t('pl_soon'))}
+  }
+ });
+}
+setInterval(()=>{if(view=='lobby')renderPlans();checkPlans()},30000);
 
 /* ---------- PRE-MEETING ROOM CHAT ---------- */
 const roomMsgs={},roomOn={},hello={};
@@ -535,18 +654,19 @@ function closeQR(){
 }
 
 /* ---------- POST ROOM ---------- */
-function submitPost(){
+function submitPost(){ 
  const topic=$('po-topic').value.trim()||'—';
  $('po-topic').value='';closeModal('m-post');
  createRoom($('po-mode').value,$('po-loc').value,topic,false);
 }
-function createRoom(mode,loc,topic,quick){
+function createRoom(mode,loc,topic,quick,plan){
  if(!db)return toast('Firebase offline');
  if(inSes())return;
  const code=rnd6(),r=db.ref('lobby').push(),key=r.key;
  r.onDisconnect().remove();db.ref('roomchat/'+key).onDisconnect().remove();
  r.set({uid:mySessionId,rid:rid(),rs:agg&&agg.n?+(agg.sum/agg.n).toFixed(1):null,rn:agg&&agg.n?agg.n:null,
-  code,n:myName(),d:'Library',m:mode,l:loc,a:S.av,topic,quick:!!quick,ts:Date.now()});
+  code,n:myName(),d:'Library',m:mode,l:loc,a:S.av,topic,quick:!!quick,ts:Date.now(),plan:plan?plan.id:null,pp:plan&&plan.partner?plan.partner.rid:null});
+ if(plan){const pr=db.ref('plans/'+plan.id+'/room');pr.onDisconnect().remove();pr.set(key)}
  toast(t(quick?'quick_wait':'t_posted'));
  listenRoom(key);watchRoom(key);
  openQR({fbKey:key,code,m:mode,a:S.av,me:1},mode,'host');
@@ -562,7 +682,7 @@ function openSetup(){if(!inSes())openModal('m-setup')}
 let qm={m:'strict',l:'main'};
 function findMatch(){
  const m=$('su-mode').value,g=$('su-gender').value,l=$('su-loc').value,me=AV[S.av].g;
- const pool=lobby.filter(x=>!x.me&&x.m==m&&x.l==l&&(g=='all'||(g=='same')==(AV[x.a].g==me)))
+ const pool=lobby.filter(x=>!x.me&&!x.plan&&x.m==m&&x.l==l&&(g=='all'||(g=='same')==(AV[x.a].g==me)))
   .sort((a,b)=>(a.ts||0)-(b.ts||0));
  closeModal('m-setup');
  if(pool.length)return openQR(pool[0],m,'guest');
@@ -606,7 +726,7 @@ function confirmQR(){
  db.ref('sessions/'+key).transaction(cur=>cur?undefined:{mode:b.m,hostAv:b.a,guestAv:S.av,hostRid:b.rid||null,guestRid:rid(),
    hostName:b.n||'',guestName:myName(),guestUid:mySessionId,startedAt:firebase.database.ServerValue.TIMESTAMP,
    speed:DEMO?60:1,pausedTotal:0,pausedAt:null,passes_host:2,passes_guest:2},
-  (err,ok)=>{if(err||!ok)return toast(t('room_taken'));db.ref('lobby/'+key).remove();db.ref('roomchat/'+key).remove();unlistenRoom(key);attach(key,'guest')});
+  (err,ok)=>{if(err||!ok)return toast(t('room_taken'));if(b.plan)db.ref('plans/'+b.plan).remove();db.ref('lobby/'+key).remove();db.ref('roomchat/'+key).remove();unlistenRoom(key);attach(key,'guest')});
 }
 
 /* ---------- SHARED SESSION ---------- */

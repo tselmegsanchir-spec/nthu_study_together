@@ -21,8 +21,8 @@ const get=p=>p.split('/').filter(Boolean).reduce((o,k)=>o&&o[k],store);
 const setv=(p,v)=>{const ks=p.split('/').filter(Boolean);let o=store;ks.slice(0,-1).forEach(k=>o=o[k]=o[k]||{});if(v===null)delete o[ks.at(-1)];else o[ks.at(-1)]=JSON.parse(JSON.stringify(v));fire(p)};
 const fire=p=>Object.keys(L).forEach(q=>{if(p.startsWith(q)||q.startsWith(p))L[q].forEach(f=>f(snap(q)))});
 const snap=p=>({val:()=>{const v=get(p);return v===undefined?null:JSON.parse(JSON.stringify(v))},key:p.split('/').pop(),numChildren:()=>Object.keys(get(p)||{}).length,forEach:f=>Object.entries(get(p)||{}).forEach(([k,v])=>f({key:k,val:()=>v}))});
-const ref=p=>({on(e,f){(L[p]=L[p]||[]).push(f);setTimeout(()=>f(snap(p)),0)},off(){delete L[p]},set(v){setv(p,v);return Promise.resolve()},remove(){setv(p,null);return Promise.resolve()},
- once(e,f){f(snap(p));return Promise.resolve(snap(p))},push(v){const k='k'+Math.random().toString(36).slice(2,8);const r=ref(p+'/'+k);r.key=k;if(v!==undefined)setv(p+'/'+k,v);return r},
+const ref=p=>({on(e,f){if(e=='child_added'){setTimeout(()=>Object.entries(get(p)||{}).forEach(([k,v])=>f({key:k,val:()=>v})),0);return}(L[p]=L[p]||[]).push(f);setTimeout(()=>f(snap(p)),0)},off(){delete L[p]},set(v){setv(p,v);return Promise.resolve()},remove(){setv(p,null);return Promise.resolve()},
+ once(e,f){f(snap(p));return Promise.resolve(snap(p))},push(v,cb){const k='k'+Math.random().toString(36).slice(2,8);const r=ref(p+'/'+k);r.key=k;if(v!==undefined)setv(p+'/'+k,v);if(cb)cb(null);return r},
  child(c){return ref(p+'/'+c)},onDisconnect(){return{remove(){},set(){},cancel(){}}},transaction(fn,cb){const v=fn(get(p)===undefined?null:get(p));if(v!==undefined)setv(p,v);cb&&cb(null,v!==undefined)}});
 window.__store=store;
 window.firebase={initializeApp(){},database:()=>Object.assign({ref},{}),auth:()=>({onAuthStateChanged(f){setTimeout(()=>f(null),0)},signOut(){}}),};
@@ -75,6 +75,55 @@ with sync_playwright() as p:
     pg.evaluate("S.lastPair={key:'room2',role:'host',pk:'c__d',buddy:'Z',date:iso(new Date(Date.now()-5*864e5))};watchPair()")
     pg.fill("#c-score", "70"); pg.click("text=Save result"); pg.wait_for_timeout(200)
     if pg.evaluate("!!(__store.pairs&&__store.pairs.room2)"): fail("result shared for an old session")
+    # ---- Study Plans ----
+    pg.evaluate("show('lobby')")
+    pg.evaluate("openPlan()")
+    pg.select_option("#pl-day", index=1); pg.fill("#pl-time", "10:00"); pg.fill("#pl-topic", "Calculus"); pg.select_option("#pl-loc", "hs")
+    tomorrow10 = pg.evaluate("planAt($('pl-day').value,'10:00')")
+    # tomorrow 10:00 is within 48h of now for any 'now' (at most 34h ahead)
+    pg.click("text=Publish plan"); pg.wait_for_timeout(200)
+    mine = pg.evaluate("Object.values(__store.plans||{})")
+    if len(mine) != 1 or mine[0]["at"] != tomorrow10 or mine[0]["l"] != "hs" or mine[0]["rid"] != pg.evaluate("rid()"): fail(f"plan not stored {mine}")
+    if "Calculus" not in pg.inner_text("#plans") or "Cancel my plan" not in pg.inner_text("#plans"): fail("own plan card missing")
+    pg.evaluate("openPlan()"); pg.evaluate("$('pl-day').innerHTML='<option value=\"2020-01-01\">x</option>'"); pg.fill("#pl-time", "10:00")
+    pg.click("text=Publish plan"); pg.wait_for_timeout(100)
+    if pg.evaluate("Object.keys(__store.plans).length") != 1: fail("a plan in the past was accepted")
+    pg.evaluate("closeModal('m-plan')")
+    pg.evaluate("""()=>{const n=Date.now();
+      db.ref('plans/p_open').set({rid:'other1',n:'Amy',a:1,m:'strict',l:'main',topic:'Linear algebra',at:n+36e5,ts:n});
+      db.ref('plans/p_full').set({rid:'other2',n:'Zed',a:2,m:'strict',l:'main',topic:'FULLPLAN',at:n+36e5,ts:n,partner:{rid:'other3',n:'Q',a:0,ts:n}});
+      db.ref('plans/p_past').set({rid:'other4',n:'Old',a:2,m:'strict',l:'main',topic:'PASTPLAN',at:n-2*36e5,ts:n});}""")
+    pg.wait_for_timeout(100)
+    t = pg.inner_text("#plans")
+    if "Amy" not in t or "FULLPLAN" in t or "PASTPLAN" in t: fail("plans visibility (open / full / past): " + t[:200])
+    pg.evaluate("joinPlan('p_open')"); pg.wait_for_timeout(100)
+    if pg.evaluate("__store.plans.p_open.partner.rid") != pg.evaluate("rid()"): fail("join plan did not set me as partner")
+    pg.evaluate("joinPlan('p_full')")
+    if pg.evaluate("__store.plans.p_full.partner.rid") != "other3": fail("full plan was taken over")
+    pg.evaluate("joinPlan(Object.keys(__store.plans).find(k=>__store.plans[k].rid==rid()))")
+    if pg.evaluate("Object.values(__store.plans).filter(p=>p.rid==rid())[0].partner||null") is not None: fail("joined my own plan")
+    pg.evaluate("leavePlan('p_open')"); pg.wait_for_timeout(100)
+    if pg.evaluate("!!__store.plans.p_open.partner"): fail("leave plan failed")
+    # filter by location hides other people's open plans, not mine
+    pg.evaluate("$('f-loc').value='hs';renderPlans()")
+    if "Linear algebra" in pg.inner_text("#plans") or "Calculus" not in pg.inner_text("#plans"): fail("plan filters")
+    pg.evaluate("$('f-loc').value='all';renderPlans()")
+    # my plan with a partner, check-in window open: open check-in creates a plan-bound room
+    pg.evaluate("""()=>{const n=Date.now();db.ref('plans/p_mine').set({rid:rid(),n:'Me',a:0,m:'social',l:'main',topic:'Physics',at:n+5*6e4,ts:n,partner:{rid:'pal',n:'Pal',a:1,ts:n}})}""")
+    pg.wait_for_timeout(100)
+    if "Open check-in" not in pg.inner_text("#plans"): fail("open check-in button missing inside the window")
+    if not pg.evaluate("sessionStorage.getItem('pn_p_mine')"): fail("reminder not fired")
+    pg.evaluate("openPlanRoom('p_mine')"); pg.wait_for_timeout(200)
+    room = pg.evaluate("Object.entries(__store.lobby||{}).map(([k,v])=>({k,plan:v.plan,pp:v.pp,m:v.m,l:v.l}))")
+    if len(room) != 1 or room[0]["plan"] != "p_mine" or room[0]["pp"] != "pal" or room[0]["m"] != "social": fail(f"plan room {room}")
+    if pg.evaluate("__store.plans.p_mine.room") != room[0]["k"]: fail("plan.room not linked")
+    pg.evaluate("closeModal('m-qr')")
+    # plan room is hidden from strangers' lobby and from Quick Match, visible to host
+    pg.evaluate("""()=>{lobby=[{fbKey:'r9',uid:'zz',rid:'h',ts:Date.now(),n:'HIDDENPLAN',d:'Library',m:'strict',l:'main',a:0,topic:'t',plan:'x',pp:'someoneelse'},{fbKey:'r8',uid:'zz',rid:'h2',ts:Date.now(),n:'FORME',d:'Library',m:'strict',l:'main',a:0,topic:'t',plan:'y',pp:rid()}];renderLobby()}""")
+    t = pg.inner_text("#lobby")
+    if "HIDDENPLAN" in t or "FORME" not in t: fail("plan rooms in lobby: " + t[:150])
+    pg.evaluate("cancelPlan('p_mine')"); pg.wait_for_timeout(100)
+    if pg.evaluate("!!__store.plans.p_mine"): fail("cancel plan failed")
     # lobby: stale rooms hidden, own room can be deleted
     pg.evaluate("""()=>{const n=Date.now();lobby=[{fbKey:'f1',uid:'x',ts:n-4*36e5,n:'OLD',d:'Library',m:'strict',l:'main',a:0,topic:'t'},
       {fbKey:'f2',uid:'y',ts:n-36e5,n:'NEW',d:'Library',m:'strict',l:'main',a:0,topic:'t'},{fbKey:'f3',uid:mySessionId,me:true,ts:n-5*36e5,n:'ME',d:'Library',m:'strict',l:'main',a:0,topic:'t'}];renderLobby()}""")
