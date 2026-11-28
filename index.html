@@ -67,7 +67,16 @@ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC"
    <button id="tour-quick" class="btn-p !bg-white !text-nthu-700" onclick="openSetup()" data-i="b_quick"></button>
    <button class="btn-g !bg-white/10 !text-white" onclick="show('lobby')" data-i="b_lobby"></button>
   </div>
- </div>
+
+ <div id="libpulse" class="rounded-2xl border border-purple-200 bg-white p-4 hidden">
+  <div class="flex items-center justify-between mb-2"><b data-i="lp_t"></b><span id="lp-up" class="text-xs text-gray-500"></span></div>
+  <div class="grid grid-cols-3 gap-3 text-center">
+   <div><div id="lp-main" class="text-xl font-bold text-nthu-700">–</div><div class="text-xs text-gray-500" data-i="loc_main"></div></div>
+   <div><div id="lp-moon" class="text-xl font-bold text-nthu-700">–</div><div class="text-xs text-gray-500" data-i="lp_moon"></div></div>
+   <div><div id="lp-hs" class="text-xl font-bold text-nthu-700">–</div><div class="text-xs text-gray-500" data-i="loc_hs"></div></div>
+  </div>
+  <div class="text-[10px] text-gray-400 mt-2" data-i="lp_src"></div>
+ </div> </div>
  <div class="grid md:grid-cols-3 gap-4">
   <div class="card"><div class="text-xs text-gray-500" data-i="s_streak"></div><div id="st-streak" class="text-3xl font-extrabold">0</div><div class="text-xs text-green-500" data-i="s_freeze"></div></div>
   <div class="card"><div class="text-xs text-gray-500" data-i="s_title"></div><div id="st-title" class="text-xl font-bold mt-1"></div><div id="st-hours" class="text-xs text-gray-400"></div></div>
@@ -277,7 +286,7 @@ s_streak:'Current streak',s_title:'Current title',s_rating:'Peer rating',s_freez
 how_t:'How it works',h1t:'Pick a mode',h1d:'Strict Study (50/10) or Study & Social (50/15), plus optional filters.',h2t:'Check in side by side',h2d:'Sit together and swap codes. The timer starts only after you enter your buddy’s code.',h3t:'Focus, then break',h3d:'50 quiet minutes, then rest or chat together.',
 l_title:'📋 Study Lobby',l_desc:'Find a study partner in the NTHU libraries',l_post:'➕ Post a session',
 f_mall:'All modes',f_gall:'Any gender',f_gsame:'Same gender',f_gopp:'Opposite gender',f_lall:'All libraries',
-m_strict:'Strict Study (50/10)',m_social:'Study & Social (50/15)',loc_main:'Main Library (總圖)',loc_hs:'HS Branch (人社分館)',
+m_strict:'Strict Study (50/10)',m_social:'Study & Social (50/15)',loc_main:'Main Library (總圖)',loc_hs:'HS Branch (人社分館)',lp_t:'Library right now',lp_moon:'Moonlight (night)',lp_src:'Source: NTHU Library · updates ~every 30 min',
 l_join:'Match & sit together',l_empty:'No sessions match your filters. Post your own!',l_mine:'Your post',
 su_t:'⚡ Quick Match',su_find:'Find a buddy',cancel:'Cancel',po_t:'Post a study session',po_topic:'What are you working on?',po_go:'Publish',
 qr_t:'📲 Check in side by side',qr_d:'Chat below to find each other. When you meet, scan your buddy’s QR or type the code on their screen.',qr_your:'Your code',qr_enter:'Buddy’s 6-digit code',qr_ok:'Start session',qr_sim:'⚡ (Test) Fill in buddy’s code',qr_bad:'Wrong code. Check your buddy’s screen.',
@@ -336,7 +345,7 @@ s_streak:'連續讀書天數',s_title:'目前稱號',s_rating:'同儕評分',s_f
 how_t:'使用方式',h1t:'選擇模式',h1d:'嚴格讀書 (50/10) 或 讀書＋社交 (50/15)，可加上篩選條件。',h2t:'並肩簽到',h2d:'坐在一起並交換代碼。輸入夥伴的代碼後才開始計時。',h3t:'專注，然後休息',h3d:'安靜專注 50 分鐘，之後一起休息或聊天。',
 l_title:'📋 讀書大廳',l_desc:'尋找清大圖書館的讀書夥伴',l_post:'➕ 發起揪團',
 f_mall:'所有模式',f_gall:'性別不限',f_gsame:'同性別',f_gopp:'異性別',f_lall:'所有圖書館',
-m_strict:'嚴格讀書 (50/10)',m_social:'讀書＋社交 (50/15)',loc_main:'總圖書館',loc_hs:'人社分館',
+m_strict:'嚴格讀書 (50/10)',m_social:'讀書＋社交 (50/15)',loc_main:'總圖書館',loc_hs:'人社分館',lp_t:'圖書館現在人數',lp_moon:'夜讀區',lp_src:'資料來源：清大圖書館・約每 30 分鐘更新',
 l_join:'配對並一起坐',l_empty:'沒有符合條件的揪團，自己發起一個吧！',l_mine:'你的揪團',
 su_t:'⚡ 快速配對',su_find:'尋找夥伴',cancel:'取消',po_t:'發起讀書揪團',po_topic:'你在讀什麼？',po_go:'發佈',
 qr_t:'📲 並肩簽到',qr_d:'先在下方聊天找到彼此。碰面後，掃描夥伴的 QR 或輸入對方螢幕上的代碼。',qr_your:'你的代碼',qr_enter:'夥伴的 6 位數代碼',qr_ok:'開始讀書',qr_sim:'⚡ (測試) 自動填入夥伴代碼',qr_bad:'代碼錯誤，請確認夥伴的螢幕。',
@@ -879,6 +888,11 @@ addEventListener('resize',tourPlace);addEventListener('scroll',tourPlace,true);
 (function(){const im=new Image();im.onload=()=>{$('logo').innerHTML='<img src="images/logo.png" class="w-full h-full object-cover" alt="">'};im.src='images/logo.png'})();
 applyTheme();renderHdr();applyLang();show('home');restoreSession();watchPair();
 setTimeout(()=>{let seen=0;try{seen=localStorage.getItem('nthu_tour')}catch(e){}if(!seen&&!ses&&!sessionStorage.getItem('cur'))startTour()},900);
+
+async function loadLibrary(){try{const r=await fetch('data/library.json?'+Math.floor(Date.now()/6e5));const d=await r.json();if(!d.now||!d.updated)return;const f=(k,c)=>d.now[k]==null?'–':d.now[k]+(c?'/'+c:'');
+document.getElementById('lp-main').textContent=f('main',d.cap.main);document.getElementById('lp-moon').textContent=f('moon',d.cap.moon);document.getElementById('lp-hs').textContent=f('hs');
+const m=Math.round((Date.now()-new Date(d.updated))/6e4);document.getElementById('lp-up').textContent=m<90?m+' min':'>1h';document.getElementById('libpulse').classList.remove('hidden')}catch(e){}}
+loadLibrary();setInterval(loadLibrary,6e5);
 </script>
 </body>
 </html>

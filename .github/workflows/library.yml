@@ -1,0 +1,19 @@
+name: library-pulse
+on:
+  schedule: [{cron: "*/30 * * * *"}]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: library-pulse
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/fetch_library.py data/library.json
+      - name: commit
+        run: |
+          git config user.name "library-pulse"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/library.json
+          git diff --cached --quiet || (git commit -m "data: library headcount" && git push)
