@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "lobby":    { ".read": true, ".write": true },
+    "sessions": { ".read": true, ".write": true },
+    "presence": { ".read": true, ".write": true },
+    "roomchat": { ".read": true, ".write": true },
+    "agg":      { ".read": true, ".write": true },
+    "reports":  { ".read": false, ".write": true },
+    "coach": {
+      "$rid": {
+        ".read": true,
+        ".write": true,
+        "$id": { ".validate": "newData.hasChildren(['date','score','goal']) && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 100" }
+      }
+    },
+    "pairs": {
+      "$key": {
+        ".read": true,
+        "$r": {
+          ".write": true,
+          ".validate": "newData.hasChildren(['score','goal']) && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 100 && newData.child('goal').isBoolean()"
+        }
+      }
+    },
+    "pairstreak": { "$pk": { ".read": true, ".write": true } }
+  }
+}
