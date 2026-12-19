@@ -232,12 +232,15 @@ html:not(.dark) .card{box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16
 </section>
 
 <!-- RULES -->
-<section id="v-rules" class="hidden">
- <div class="card space-y-3 p-8">
-  <h2 class="text-2xl font-bold" data-i="ru_t"></h2>
-  <ul class="list-disc pl-5 space-y-2 text-sm text-gray-600 dark:text-gray-400">
-   <li data-h="ru1"></li><li data-h="ru2"></li><li data-h="ru3"></li><li data-h="ru4"></li><li data-h="ru5"></li><li data-h="ru6"></li>
-  </ul>
+<section id="v-rules" class="hidden space-y-4">
+ <h2 class="text-2xl font-bold" data-i="ru_t"></h2>
+ <div class="grid md:grid-cols-2 gap-4">
+   <div class="card !p-4 flex gap-3 items-start"><span class="text-2xl leading-none" aria-hidden="true">🤫</span><p class="text-sm text-gray-700 dark:text-gray-300" data-h="ru1"></p></div>
+   <div class="card !p-4 flex gap-3 items-start"><span class="text-2xl leading-none" aria-hidden="true">📱</span><p class="text-sm text-gray-700 dark:text-gray-300" data-h="ru2"></p></div>
+   <div class="card !p-4 flex gap-3 items-start"><span class="text-2xl leading-none" aria-hidden="true">💬</span><p class="text-sm text-gray-700 dark:text-gray-300" data-h="ru3"></p></div>
+   <div class="card !p-4 flex gap-3 items-start"><span class="text-2xl leading-none" aria-hidden="true">🚻</span><p class="text-sm text-gray-700 dark:text-gray-300" data-h="ru4"></p></div>
+   <div class="card !p-4 flex gap-3 items-start"><span class="text-2xl leading-none" aria-hidden="true">🙈</span><p class="text-sm text-gray-700 dark:text-gray-300" data-h="ru5"></p></div>
+   <div class="card !p-4 flex gap-3 items-start"><span class="text-2xl leading-none" aria-hidden="true">🔒</span><p class="text-sm text-gray-700 dark:text-gray-300" data-h="ru6"></p></div>
  </div>
 </section>
 </main>
@@ -336,7 +339,7 @@ html:not(.dark) .card{box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16
 <button id="as-btn" class="fixed bottom-4 right-4 z-30 w-14 h-14 rounded-full bg-nthu-500 text-white text-2xl shadow-lg" onclick="asToggle()" aria-label="Ask StudyBuddy">💬</button>
 <div id="as-panel" class="hidden fixed bottom-20 right-4 z-30 w-[min(22rem,calc(100vw-2rem))] max-h-[70vh] flex flex-col card !p-3 gap-2 shadow-2xl">
  <div class="flex items-center justify-between"><b class="text-sm" data-i="as_t"></b><button class="text-gray-400 px-2" onclick="asToggle()" aria-label="close">✕</button></div>
- <div id="as-log" class="flex-1 overflow-y-auto space-y-2 text-sm min-h-[8rem]"></div>
+ <div id="as-log" class="flex-1 overflow-y-auto space-y-2 text-sm min-h-[12rem]"></div>
  <div id="as-chips" class="flex flex-wrap gap-1"></div>
  <form class="flex gap-2" onsubmit="asSubmit(event)"><input id="as-in" class="inp" maxlength="200" autocomplete="off" data-p="as_ph"><button class="btn-p !px-3" aria-label="send">➤</button></form>
  <div id="as-foot" class="text-[10px] text-gray-400"></div>
@@ -1330,7 +1333,7 @@ function asReply(r){
 async function asAsk(raw){
  const q=String(raw||'').trim().slice(0,200);if(!q)return;
  const n=Date.now();if(n-asLast<800)return;asLast=n;
- asMsg('me',q);
+ asMsg('me',q);$('as-chips').innerHTML='';   // suggestions only until the first question (they take space); the fallback shows them again
  let r=null;
  if(AS_URL){const w=asMsg('bot','…');r=await asRemote(q,asLang(q));w.remove()}
  asReply(r||asLocal(q));
