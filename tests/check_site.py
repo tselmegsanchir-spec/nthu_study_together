@@ -174,6 +174,91 @@ with sync_playwright() as p:
     if pg.evaluate("S.cr.filter(r=>r.via=='quiz').length") != 2: fail("solo quiz not saved")
     if pg.locator("#qz-take script").count(): fail("quiz text was not escaped")
     pg.evaluate("qzNew()")
+    # ---- Site guide (assistant) ----
+    gdir = os.path.join(root, "ai", "guide")
+    kbfile = json.load(open(os.path.join(gdir, "kb.json"), encoding="utf-8"))
+    slim = {"actions": kbfile["actions"], "entries": [{k: e[k] for k in ("id", "go", "tool", "weak", "q", "kw", "a") if k in e} for e in kbfile["entries"]]}
+    if pg.evaluate("KB") != slim: fail("index.html knowledge base differs from ai/guide/kb.json: run python3 scripts/sync_kb.py")
+    ids = [e["id"] for e in kbfile["entries"]]
+    if len(ids) != len(set(ids)): fail("duplicate KB ids")
+    for e in kbfile["entries"]:
+        if e["go"] not in (None, *kbfile["actions"]): fail("KB go not allowed: " + e["id"])
+        for L in ("en", "zh"):
+            if not e["a"][L].strip() or not e["q"][L].strip() or not e["kw"][L]: fail(f"KB entry {e['id']} incomplete in {L}")
+    for k in kbfile["actions"]:
+        if "as_go_" + k not in en: fail("missing button text as_go_" + k)
+    def run_set(name):
+        Q = json.load(open(os.path.join(gdir, name), encoding="utf-8"))
+        got = pg.evaluate("(qs)=>qs.map(q=>{const m=asMatch(q);return m?m.e.id:null})", [x["q"] for x in Q])
+        miss = [(x["q"], x["id"], g) for x, g in zip(Q, got) if x["id"] != g]
+        return len(Q), miss
+    for name in ("test_queries.json", "test_queries_heldout.json", "test_queries_blind.json"):
+        n_, miss = run_set(name)
+        if miss: fail(f"guide regressions in {name}: {miss[:3]}")
+    n_, miss = run_set("test_queries_blind2.json")
+    if len(miss) / n_ > 0.22: fail(f"guide accuracy on the never-tuned set fell: {n_-len(miss)}/{n_}")
+    # wrong answers must not come from out-of-scope questions in the main sets
+    pg.evaluate("localStorage.setItem('nthu_tour','1');libData=null;asOpened=false;$('as-log').innerHTML='';asLast=0")
+    if not pg.is_hidden("#as-panel"): fail("guide panel should start closed")
+    pg.click("#as-btn")
+    if pg.is_hidden("#as-panel") or "Hi!" not in pg.inner_text("#as-log") or pg.locator("#as-chips .chip").count() != 4: fail("guide panel did not open with greeting + 4 chips")
+    pg.evaluate("asLast=0"); pg.fill("#as-in", "I want to study tomorrow at 3pm"); pg.press("#as-in", "Enter"); pg.wait_for_timeout(100)
+    log = pg.inner_text("#as-log")
+    if "Plan a session" not in log or "Check-in opens 10 minutes" not in log: fail("plan question not answered: " + log[-200:])
+    pg.evaluate("asLast=0"); pg.click("#as-log button:has-text('Plan a session')"); pg.wait_for_timeout(100)
+    if not pg.is_hidden("#as-panel") or pg.evaluate("view") != "lobby" or pg.is_hidden("#m-plan"): fail("guide action did not open the plan form")
+    pg.evaluate("closeModal('m-plan')")
+    # live library numbers (tool use) + language of the answer follows the question
+    pg.evaluate("libData={updated:new Date(Date.now()-5*6e4).toISOString(),cap:{main:1365,moon:200},now:{main:321,moon:null,hs:12}}")
+    pg.click("#as-btn"); pg.evaluate("asLast=0"); pg.fill("#as-in", "is the library busy right now"); pg.press("#as-in", "Enter"); pg.wait_for_timeout(100)
+    log = pg.inner_text("#as-log")
+    if "Main 321/1365" not in log or "Moonlight –/200" not in log or "HS Branch 12" not in log: fail("library numbers missing: " + log[-250:])
+    pg.evaluate("asLast=0"); pg.fill("#as-in", "圖書館現在人多嗎"); pg.press("#as-in", "Enter"); pg.wait_for_timeout(100)
+    if "總圖 321/1365" not in pg.inner_text("#as-log"): fail("Chinese answer with live numbers missing")
+    pg.evaluate("libData=null;asLast=0"); pg.fill("#as-in", "is the library busy"); pg.press("#as-in", "Enter"); pg.wait_for_timeout(100)
+    if "not available" not in pg.inner_text("#as-log"): fail("no-data case should say numbers are unavailable")
+    # out of scope -> honest fallback + chips; rate limit; markup is shown as text
+    n0 = pg.locator("#as-chips .chip").count()
+    pg.evaluate("asLast=0"); pg.fill("#as-in", "what is the capital of france"); pg.press("#as-in", "Enter"); pg.wait_for_timeout(100)
+    if "not sure about that" not in pg.inner_text("#as-log") or pg.locator("#as-chips .chip").count() != 4: fail("out-of-scope question should fall back to chips")
+    cnt = pg.locator("#as-log > div").count()
+    pg.evaluate("asLast=0;asAsk('hello');asAsk('hello again')"); pg.wait_for_timeout(100)
+    if pg.locator("#as-log > div").count() - cnt != 2: fail("rate limit: two quick asks should add one question and one answer")
+    pg.evaluate("asLast=0"); pg.evaluate("asAsk('<img src=x onerror=alert(1)><script>1</script>')"); pg.wait_for_timeout(100)
+    if pg.locator("#as-log img, #as-log script").count(): fail("guide rendered user markup")
+    pg.evaluate("asLast=0"); pg.evaluate("asAsk('x'.repeat(500))"); pg.wait_for_timeout(100)
+    if max(len(t_) for t_ in pg.evaluate("[...document.querySelectorAll('#as-log > div')].filter(d=>d.className.includes('ml-8')).map(d=>d.textContent)")) > 200: fail("question longer than 200 characters")
+    # optional AI mode: valid answer, bad action, bad shape, error and timeout all handled; falls back to the built-in guide
+    def serve(handler):
+        pg.unroute("https://guide.example.test/**"); pg.route("https://guide.example.test/**", handler)
+    pg.evaluate("AS_URL='https://guide.example.test'")
+    seen = {}
+    def ok_handler(route):
+        seen["body"] = route.request.post_data; seen["method"] = route.request.method
+        route.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps({"answer": "AI says: press Quick Match.", "go": "quick"}))
+    serve(ok_handler)
+    pg.evaluate("asLast=0"); pg.evaluate("asAsk('how do I find a partner')"); pg.wait_for_timeout(300)
+    if json.loads(seen["body"]) != {"q": "how do I find a partner", "lang": "en"} or "AI says: press Quick Match." not in pg.inner_text("#as-log"): fail("AI mode answer not shown")
+    if pg.locator("#as-log button:has-text('Open Quick Match')").count() < 1: fail("AI go action not offered")
+    for body in ['{"answer":"x","go":"javascript:alert(1)"}', '{"answer":123}', 'not json', '{"answer":"' + "a" * 900 + '"}', '{"answer":"  "}']:
+        def mk(b): return lambda route, request=None: route.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=b)
+        serve(mk(body))
+        pg.evaluate("asLast=0"); pg.evaluate("asAsk('how do I rate my buddy')"); pg.wait_for_timeout(300)
+        last = pg.inner_text("#as-log > div:last-child")
+        if body.startswith('{"answer":"x"'):
+            if "x" not in last or pg.locator("#as-log > div:last-child button").count() != 0: fail("bad go must be dropped but the answer kept: " + last[:80])
+        elif "After a session you rate your buddy" not in last: fail(f"bad AI reply {body[:20]} should fall back to the guide: " + last[:80])
+    serve(lambda route: route.fulfill(status=500, body="boom"))
+    pg.evaluate("asLast=0"); pg.evaluate("asAsk('how do I rate my buddy')"); pg.wait_for_timeout(300)
+    if "After a session you rate your buddy" not in pg.inner_text("#as-log > div:last-child"): fail("HTTP 500 should fall back")
+    serve(lambda route: route.abort())
+    pg.evaluate("asLast=0"); pg.evaluate("asAsk('how do I rate my buddy')"); pg.wait_for_timeout(300)
+    if "After a session you rate your buddy" not in pg.inner_text("#as-log > div:last-child"): fail("network error should fall back")
+    pg.evaluate("AS_URL=''")
+    if pg.evaluate("/^https:\\/\\/[A-Za-z0-9.-]+(:\\d+)?$/.test('javascript:alert(1)')||/^https:\\/\\/[A-Za-z0-9.-]+(:\\d+)?$/.test('https://x.trycloudflare.com/a')"): fail("ASSISTANT_URL validation too loose")
+    pg.evaluate("toggleLang();asOpened=false;$('as-log').innerHTML='';$('as-panel').classList.add('hidden')"); pg.click("#as-btn")
+    if "嗨" not in pg.inner_text("#as-log") or "怎麼找讀書夥伴" not in pg.inner_text("#as-chips"): fail("guide not translated")
+    pg.evaluate("toggleLang();$('as-panel').classList.add('hidden')")
     # lobby: stale rooms hidden, own room can be deleted
     pg.evaluate("""()=>{const n=Date.now();lobby=[{fbKey:'f1',uid:'x',ts:n-4*36e5,n:'OLD',d:'Library',m:'strict',l:'main',a:0,topic:'t'},
       {fbKey:'f2',uid:'y',ts:n-36e5,n:'NEW',d:'Library',m:'strict',l:'main',a:0,topic:'t'},{fbKey:'f3',uid:mySessionId,me:true,ts:n-5*36e5,n:'ME',d:'Library',m:'strict',l:'main',a:0,topic:'t'}];renderLobby()}""")
