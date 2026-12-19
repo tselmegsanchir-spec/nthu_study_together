@@ -246,7 +246,7 @@ html:not(.dark) .card{box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16
 </main>
 
 <!-- MODALS -->
-<div id="m-setup" class="modal hidden"><div class="mbox">
+<div id="m-setup" class="modal hidden"><div class="mbox" role="dialog" aria-modal="true">
  <h3 class="text-lg font-bold" data-i="su_t"></h3>
  <select id="su-mode" class="inp"><option value="strict" data-i="m_strict"></option><option value="social" data-i="m_social"></option></select>
  <select id="su-gender" class="inp"><option value="all" data-i="f_gall"></option><option value="same" data-i="f_gsame"></option><option value="opp" data-i="f_gopp"></option></select>
@@ -255,7 +255,7 @@ html:not(.dark) .card{box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16
  <button class="btn-g w-full" onclick="closeModal('m-setup')" data-i="cancel"></button>
 </div></div>
 
-<div id="m-plan" class="modal hidden"><div class="mbox">
+<div id="m-plan" class="modal hidden"><div class="mbox" role="dialog" aria-modal="true">
  <h3 class="text-lg font-bold" data-i="pl_new"></h3>
  <p class="text-xs text-gray-400" data-i="pl_form_d"></p>
  <select id="pl-day" class="inp"></select>
@@ -267,14 +267,14 @@ html:not(.dark) .card{box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16
  <button class="btn-g w-full" onclick="closeModal('m-plan')" data-i="cancel"></button>
 </div></div>
 
-<div id="m-noroom" class="modal hidden"><div class="mbox">
+<div id="m-noroom" class="modal hidden"><div class="mbox" role="dialog" aria-modal="true">
  <h3 class="text-lg font-bold" data-i="nr_t"></h3>
  <p class="text-sm text-gray-500" data-i="nr_d"></p>
  <button class="btn-p w-full" onclick="noRoomCreate()" data-i="nr_go"></button>
  <button class="btn-g w-full" onclick="closeModal('m-noroom')" data-i="cancel"></button>
 </div></div>
 
-<div id="m-post" class="modal hidden"><div class="mbox">
+<div id="m-post" class="modal hidden"><div class="mbox" role="dialog" aria-modal="true">
  <h3 class="text-lg font-bold" data-i="po_t"></h3>
  <select id="po-mode" class="inp"><option value="strict" data-i="m_strict"></option><option value="social" data-i="m_social"></option></select>
  <select id="po-loc" class="inp"><option value="main" data-i="loc_main"></option><option value="hs" data-i="loc_hs"></option></select>
@@ -309,7 +309,7 @@ html:not(.dark) .card{box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16
  <button class="btn-g w-full" onclick="closeQR()" data-i="cancel"></button>
 </div></div>
 
-<div id="m-rate" class="modal hidden"><div class="mbox">
+<div id="m-rate" class="modal hidden"><div class="mbox" role="dialog" aria-modal="true">
  <h3 class="text-lg font-bold" data-i="r_t"></h3>
  <p class="text-xs text-gray-400" data-i="r_d"></p>
  <div id="stars" class="flex justify-center gap-1"></div>
@@ -332,7 +332,7 @@ html:not(.dark) .card{box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16
   <div class="flex justify-between gap-2"><button id="tour-prev" class="btn-g" onclick="tourGo(-1)" data-i="tour_back"></button><button id="tour-next" class="btn-p" onclick="tourGo(1)"></button></div>
  </div>
 </div>
-<div id="toasts" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] space-y-2 w-[90%] max-w-sm"></div>
+<div id="toasts" role="status" aria-live="polite" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] space-y-2 w-[90%] max-w-sm"></div>
 
 
 <!-- SITE GUIDE (assistant) -->
@@ -481,7 +481,12 @@ ru6:'<b>小教練成績：</b>夥伴只會看到你的分數和是否完成目�
 /* ---------- STATE ---------- */
 const $=id=>document.getElementById(id);
 const t=k=>(T[S.lang]&&T[S.lang][k])||T.en[k]||k;
-const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Everything that comes from the database is untrusted (any visitor can write to it): coerce types and lengths once, at the listener, then still escape when printing. */
+const clean=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u001f]/g,'').slice(0,n);
+const num=(v,lo,hi)=>{v=Number(v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):0};
+const okKey=k=>/^[A-Za-z0-9_-]{1,64}$/.test(String(k));
+const avIdx=v=>{v=Number(v);return Number.isInteger(v)&&v>=0&&v<6?v:0};
 let S={lang:'en',theme:'dark',skin:'violet',fs:'m',av:0,min:0,ses:0,streak:0,last:0,frz:-1,owl:0,hist:[],cr:[],lastPair:null};   // hist = finished sessions, cr = Coach results, lastPair = last buddy session
 try{Object.assign(S,JSON.parse(localStorage.getItem('nthu_sb')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('nthu_sb',JSON.stringify(S))}catch(e){}};
@@ -497,7 +502,8 @@ const AVD={
  boba:{bg:['#f472b6','#fde68a'],skin:'#f6d3b3',shirt:'#fda4af',back:'<path d="M29 52Q26 20 50 21Q74 20 71 52L72 72Q60 63 50 63Q40 63 28 72Z" fill="#3b2a24"/>',hair:'<path d="M34 44Q36 28 50 28Q64 28 66 44Q58 36 50 36Q42 36 34 44Z" fill="#3b2a24"/>',top:'',face:'',extra:'<rect x="62" y="64" width="15" height="24" rx="3" fill="#d6a77a"/><rect x="60" y="61" width="19" height="5" rx="2" fill="#fff"/><path d="M71 61L74 50" stroke="#f43f5e" stroke-width="2.4" stroke-linecap="round"/><circle cx="66" cy="83" r="1.8" fill="#3b2a24"/><circle cx="71" cy="85" r="1.8" fill="#3b2a24"/><circle cx="74" cy="82" r="1.8" fill="#3b2a24"/>'},
  creative:{bg:['#10b981','#a7f3d0'],skin:'#c98f66',shirt:'#be185d',hair:'<path d="M32 50Q28 26 50 26Q72 26 68 50Q66 38 50 36Q34 38 32 50Z" fill="#1f2937"/>',top:'<ellipse cx="54" cy="29" rx="20" ry="8" fill="#e11d48" transform="rotate(-8 54 29)"/><circle cx="62" cy="20" r="2.6" fill="#e11d48"/>',face:'',extra:'<circle cx="33" cy="54" r="2" fill="#fbbf24"/><circle cx="67" cy="54" r="2" fill="#fbbf24"/><circle cx="64" cy="78" r="4" fill="#fde047"/><circle cx="72" cy="82" r="3.4" fill="#38bdf8"/><circle cx="58" cy="84" r="3.2" fill="#a78bfa"/>'},
  focus:{bg:['#0ea5e9','#6366f1'],skin:'#e8b996',shirt:'#0f172a',hair:'<path d="M33 43Q33 24 50 24Q67 24 67 43Q60 34 50 35Q40 34 33 43Z" fill="#7c3f1d"/>',top:'<rect x="32" y="35" width="36" height="5" rx="2.5" fill="#fbbf24"/>',face:'',extra:'<path d="M50 72L52.2 77L57.5 77.4L53.5 80.8L54.8 86L50 83.2L45.2 86L46.5 80.8L42.5 77.4L47.8 77Z" fill="#fbbf24"/>'}};
-const avSvg=a=>{const d=AVD[a.f],u='g'+a.f;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${d.bg[0]}"/><stop offset="1" stop-color="${d.bg[1]}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${u})"/>${d.back||''}<path d="M16 100Q18 68 50 66Q82 68 84 100Z" fill="${d.shirt}"/><rect x="44" y="58" width="12" height="12" rx="4" fill="${d.skin}"/><ellipse cx="50" cy="46" rx="17" ry="19" fill="${d.skin}"/>${d.hair}<circle cx="43" cy="47" r="2" fill="#1f2937"/><circle cx="57" cy="47" r="2" fill="#1f2937"/>${d.face}<path d="M44 55Q50 61 56 55" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/><circle cx="38" cy="53" r="3" fill="#f87171" opacity=".25"/><circle cx="62" cy="53" r="3" fill="#f87171" opacity=".25"/>${d.top}${d.extra}</svg>`};
+let avN=0;
+const avSvg=a=>{const d=AVD[a.f],u='g'+a.f+(++avN);return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${d.bg[0]}"/><stop offset="1" stop-color="${d.bg[1]}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${u})"/>${d.back||''}<path d="M16 100Q18 68 50 66Q82 68 84 100Z" fill="${d.shirt}"/><rect x="44" y="58" width="12" height="12" rx="4" fill="${d.skin}"/><ellipse cx="50" cy="46" rx="17" ry="19" fill="${d.skin}"/>${d.hair}<circle cx="43" cy="47" r="2" fill="#1f2937"/><circle cx="57" cy="47" r="2" fill="#1f2937"/>${d.face}<path d="M44 55Q50 61 56 55" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/><circle cx="38" cy="53" r="3" fill="#f87171" opacity=".25"/><circle cx="62" cy="53" r="3" fill="#f87171" opacity=".25"/>${d.top}${d.extra}</svg>`};
 const emptyBox=(k,kind)=>`<div class="col-span-full flex flex-col items-center text-center gap-2 py-6 text-gray-500 dark:text-gray-400"><svg viewBox="0 0 64 64" class="w-14 h-14 text-nthu-500" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${kind=='plan'?'<rect x="10" y="14" width="44" height="40" rx="6"/><path d="M10 26h44M22 8v10M42 8v10"/><circle cx="24" cy="38" r="2.5"/><circle cx="40" cy="38" r="2.5"/>':'<circle cx="22" cy="24" r="8"/><circle cx="42" cy="24" r="8"/><path d="M8 52c2-10 8-14 14-14s12 4 14 14M28 52c2-10 8-14 14-14s12 4 14 14"/>'}</svg><p class="text-sm">${t(k)}</p></div>`;
 const img=(a,c)=>`<span class="block ${c||''}" role="img" aria-label="${a.id}">${avSvg(a)}</span>`;
 let qzDraft=null,qzTopic='',qzRun=null,libData=null,asLast=0,asOpened=false;
@@ -511,8 +517,9 @@ if(db){
  db.ref('.info/serverTimeOffset').on('value',x=>offset=x.val()||0);
  db.ref('.info/connected').on('value',x=>{if(x.val()){const r=db.ref('presence/'+mySessionId);r.onDisconnect().remove();r.set(!!ses)}});
  db.ref('presence').on('value',x=>{online=x.numChildren();studying=0;x.forEach(c=>{if(c.val()===true)studying++});showLive()});
- db.ref('lobby').on('value',snap=>{lobby=[];snap.forEach(c=>{const d=c.val();lobby.push({fbKey:c.key,uid:d.uid,rid:d.rid,ts:d.ts,quick:d.quick,rs:d.rs,rn:d.rn,me:d.uid===mySessionId,code:d.code,n:d.n,d:d.d,m:d.m,l:d.l=='nanda'?'hs':d.l,a:d.a,topic:d.topic,plan:d.plan||null,pp:d.pp||null})});renderLobby()});
- db.ref('plans').on('value',snap=>{plans=[];snap.forEach(c=>{const d=c.val();if(d&&d.at)plans.push(Object.assign({id:c.key},d))});renderPlans();checkPlans()});
+ db.ref('lobby').on('value',snap=>{lobby=[];snap.forEach(c=>{const d=c.val();if(!d||typeof d!='object'||!okKey(c.key))return;lobby.push({fbKey:c.key,uid:clean(d.uid,64),rid:clean(d.rid,64),ts:num(d.ts,0,4e12),quick:!!d.quick,rs:num(d.rs,0,5),rn:Math.round(num(d.rn,0,1e6)),me:d.uid===mySessionId,code:clean(d.code,12),n:clean(d.n,40),d:clean(d.d,60),m:d.m=='social'?'social':'strict',l:(d.l=='hs'||d.l=='nanda')?'hs':'main',a:avIdx(d.a),topic:clean(d.topic,80),plan:d.plan?clean(d.plan,64):null,pp:d.pp?clean(d.pp,64):null})});renderLobby()});
+ db.ref('plans').on('value',snap=>{plans=[];snap.forEach(c=>{const d=c.val();if(!d||typeof d!='object'||!okKey(c.key)||!Number.isFinite(Number(d.at)))return;const pt=d.partner&&typeof d.partner=='object'?{rid:clean(d.partner.rid,64),n:clean(d.partner.n,40),a:avIdx(d.partner.a),ts:num(d.partner.ts,0,4e12)}:null;
+  plans.push({id:c.key,rid:clean(d.rid,64),n:clean(d.n,40),a:avIdx(d.a),m:d.m=='social'?'social':'strict',l:(d.l=='hs'||d.l=='nanda')?'hs':'main',topic:clean(d.topic,80),at:Number(d.at),ts:num(d.ts,0,4e12),rs:num(d.rs,0,5),rn:Math.round(num(d.rn,0,1e6)),partner:pt,room:d.room&&okKey(d.room)?String(d.room):null})});renderPlans();checkPlans()});
 }
 const setStudying=v=>{if(db)db.ref('presence/'+mySessionId).set(v)};
 
@@ -539,7 +546,7 @@ function renderAuth(){
 }
 function authClick(){
  if(!auth)return toast('Auth offline');
- if(user)return auth.signOut();
+ if(user){S.cr=[];S.lastPair=null;save();return auth.signOut()}   // do not leave the account's results on a shared device
  const p=new firebase.auth.GoogleAuthProvider();
  p.setCustomParameters(NTHU_ONLY?{hd:'gapp.nthu.edu.tw',prompt:'select_account'}:{prompt:'select_account'});
  auth.signInWithPopup(p).catch(e=>{if(e.code!='auth/popup-closed-by-user')toast(e.code||'login error')});
@@ -589,10 +596,10 @@ const fresh=x=>x.me||(now()-(x.ts||0))<3*36e5;   // rooms older than 3 hours are
  <div class="card space-y-3">
   <div class="flex items-center gap-3">
    <div class="w-11 h-11 rounded-full overflow-hidden border-2 border-nthu-500">${img(AV[x.a],'w-full h-full')}</div>
-   <div><b class="text-sm">${x.me?t('you'):x.n}</b><div class="text-xs text-gray-400">${x.d} · ${t('loc_'+x.l)}${x.rn?' · ⭐ '+x.rs+' ('+x.rn+')':''}</div></div>
+   <div><b class="text-sm">${x.me?t('you'):esc(x.n||'NTHU Student')}</b><div class="text-xs text-gray-400">${esc(x.d)} · ${t('loc_'+x.l)}${x.rn?' · ⭐ '+x.rs+' ('+x.rn+')':''}</div></div>
   </div>
   <div class="text-xs">📌 ${t('m_'+x.m)}</div>
-  <div class="text-xs text-gray-400">📖 ${esc(x.topic)}</div>
+  <div class="text-xs text-gray-400">📖 ${esc(x.topic||'—')}</div>
   ${x.me?`<button class="btn-p !bg-nthu-600 w-full" onclick="join('${x.fbKey}')">📲 ${t('qr_t')}</button><button class="btn-g w-full !text-red-500" onclick="deleteRoom('${x.fbKey}')">🗑 ${t('l_del')}</button>`:`<button class="btn-p w-full" onclick="join('${x.fbKey}')">🤝 ${t('l_join')}</button>`}
  </div>`).join(''):emptyBox('l_empty','people');
 }
@@ -620,7 +627,7 @@ function openPlan(){
  if(inSes())return;
  const n=new Date(),tm=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
  $('pl-day').innerHTML=`<option value="${iso(n)}">${t('pl_today')}</option><option value="${iso(tm)}">${t('pl_tmr')}</option>`;
- const h=new Date(Date.now()+36e5);$('pl-time').value=pad2(h.getHours())+':00';
+ const h=new Date(Date.now()+36e5);$('pl-time').value=pad2(h.getHours())+':00';$('pl-day').value=iso(h);   // after 23:00 the next full hour is tomorrow
  $('pl-topic').value='';openModal('m-plan');
 }
 function planAt(day,time){   // local date + time -> epoch ms (NaN when invalid)
@@ -686,7 +693,7 @@ function renderPlans(){
   <div class="text-lg font-bold text-nthu-500">🕒 ${planWhen(p.at)}</div>
   <div class="text-xs">📌 ${t('m_'+p.m)}</div>
   <div class="text-xs text-gray-400">📖 ${esc(p.topic||'—')}</div>
-  <div class="text-xs">${p.partner?t('pl_with').replace('{n}',esc(mine?p.partner.n||'':p.n||'')):t('pl_wait')}</div>
+  <div class="text-xs">${p.partner?t('pl_with').replace('{n}',()=>esc(mine?p.partner.n||'':p.n||'')):t('pl_wait')}</div>
   ${act}</div>`}).join(''):emptyBox('pl_empty','plan');
 }
 /* reminder + cleanup, checked on every plans update and every 30 s */
@@ -803,10 +810,12 @@ function confirmQR(){
  if($('qr-in').value.trim()!==pending.code)return toast(t('qr_bad'));
  stopScanner();closeModal('m-qr');
  const b=pending.b,key=pending.key;
+ db.ref('lobby/'+key).once('value',sn=>{if(sn.val()===null)return toast(t('room_taken'));   // the host may have deleted the room meanwhile
  db.ref('sessions/'+key).transaction(cur=>cur?undefined:{mode:b.m,hostAv:b.a,guestAv:S.av,hostRid:b.rid||null,guestRid:rid(),
    hostName:b.n||'',guestName:myName(),guestUid:mySessionId,startedAt:firebase.database.ServerValue.TIMESTAMP,
    speed:DEMO?60:1,pausedTotal:0,pausedAt:null,passes_host:2,passes_guest:2},
   (err,ok)=>{if(err||!ok)return toast(t('room_taken'));if(b.plan)db.ref('plans/'+b.plan).remove();db.ref('lobby/'+key).remove();db.ref('roomchat/'+key).remove();unlistenRoom(key);attach(key,'guest')});
+ });
 }
 
 /* ---------- SHARED SESSION ---------- */
@@ -897,9 +906,9 @@ function say(x){if(chatRef&&ses)chatRef.push({r:ses.role,x:String(x).slice(0,200
 function sendChat(){const v=$('chat-in').value.trim();if(!v)return;$('chat-in').value='';say(v)}
 
 /* ---------- END + RATING ---------- */
-function paintStars(){$('stars').innerHTML=[1,2,3,4,5].map(i=>`<button class="text-4xl ${i<=rate?'text-yellow-400':'text-gray-500'}" onclick="rate=${i};paintStars()">★</button>`).join('')}
+function paintStars(){$('stars').innerHTML=[1,2,3,4,5].map(i=>`<button class="text-4xl ${i<=rate?'text-yellow-400':'text-gray-500'}" aria-label="${i} / 5" aria-pressed="${i==rate}" onclick="rate=${i};paintStars()">★</button>`).join('')}
 function endSession(){
- ses.end=1;rate=5;paintStars();
+ ses.end=1;ses.endC=sd?calc():null;rate=5;paintStars();   // freeze the focus time now, not when the rating dialog closes
  document.querySelectorAll('#m-rate .chip').forEach(c=>c.classList.remove('on'));openModal('m-rate');
 }
 function dayNum(){return Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)}
@@ -913,7 +922,7 @@ function updateStreak(){
 }
 function finish(report){
  closeModal('m-rate');
- const c=sd?calc():null,mn=c?(Math.floor(c.el/c.C)*c.F+Math.min(c.r,c.F))/60:0;
+ const c=sd?(ses.endC||calc()):null,mn=c?(Math.floor(c.el/c.C)*c.F+Math.min(c.r,c.F))/60:0;
  const brid=sd&&(ses.role=='host'?sd.guestRid:sd.hostRid);
  if(report){toast(t('t_report'));if(brid&&db)db.ref('reports/'+brid).push({by:rid(),ts:Date.now()})}
  else if(brid&&db){
@@ -998,9 +1007,12 @@ const qe=x=>esc(String(x==null?'':x));
 /* text from an AI -> {topic,qs} or {err,i,m}. Accepts code fences, a bare array, answer as A-D / 0-3 / option text. */
 function parseQuiz(text){
  const s=String(text||'').replace(/```(?:json)?/gi,'').trim();
- const i=s.search(/[\[{]/),j=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));
- if(i<0||j<i)return {err:'qz_err_json'};
- let d;try{d=JSON.parse(s.slice(i,j+1))}catch(e){return {err:'qz_err_json'}}
+ /* the AI may add text before/after the JSON (even with brackets in it): try several start/end positions until a quiz parses */
+ const starts=[],ends=[];for(let k=0;k<s.length;k++){if(s[k]=='{'||s[k]=='[')starts.push(k);else if(s[k]=='}'||s[k]==']')ends.push(k)}
+ let d=null;
+ for(const i of starts.slice(0,25)){for(const j of ends.slice(-25).reverse()){if(j<i)continue;let x;try{x=JSON.parse(s.slice(i,j+1))}catch(e){continue}
+   if(Array.isArray(x)||(x&&Array.isArray(x.questions))){d=x;break}}if(d)break}
+ if(!d)return {err:'qz_err_json'};
  const arr=Array.isArray(d)?d:(d&&Array.isArray(d.questions)?d.questions:null);
  if(!arr||!arr.length)return {err:'qz_e_none'};
  const qs=[];
@@ -1013,7 +1025,9 @@ function parseQuiz(text){
   if(typeof a=='number'&&Number.isInteger(a)&&a>=0&&a<=3)idx=a;
   else if(typeof a=='string'){
    const z=a.trim();
-   if(/^[A-Da-d][\).:]?$/.test(z))idx=z[0].toUpperCase().charCodeAt(0)-65;
+   const m=z.match(/^(?:option\s+)?\(?([A-Da-d])\)?[\).:]?$/i),m2=z.match(/^\(?([A-Da-d])[\).:]\s+(.+)$/);
+   if(m)idx=m[1].toUpperCase().charCodeAt(0)-65;
+   else if(m2&&o[m2[1].toUpperCase().charCodeAt(0)-65]&&o[m2[1].toUpperCase().charCodeAt(0)-65].toLowerCase()==m2[2].trim().toLowerCase())idx=m2[1].toUpperCase().charCodeAt(0)-65;
    else if(/^[0-3]$/.test(z))idx=+z;
    else idx=o.findIndex(x=>x.toLowerCase()==z.toLowerCase());
   }
@@ -1104,7 +1118,7 @@ function renderQuiz(){
   if(d&&r.pick[i]!==q.a)h+=`<button class="btn-g !py-1 text-xs" onclick="qzFix(${i})">${t('qz_wrongkey')}</button>`;
   h+='</div>';
  });
- if(d)h+=`<div class="font-bold text-sm text-green-500">${t('qz_score').replace('{k}',d.k).replace('{n}',d.n).replace('{p}',d.score)}</div>${shared?`<div class="text-xs text-gray-500">${t('qz_shared').replace('{b}',qe(lp.buddy||t('c_buddy')))}</div>`:''}<button class="btn-g w-full" onclick="qzNew()">${t('qz_again')}</button>`;
+ if(d)h+=`<div class="font-bold text-sm text-green-500">${t('qz_score').replace('{k}',d.k).replace('{n}',d.n).replace('{p}',d.score)}</div>${shared?`<div class="text-xs text-gray-500">${t('qz_shared').replace('{b}',()=>qe(lp.buddy||t('c_buddy')))}</div>`:''}<button class="btn-g w-full" onclick="qzNew()">${t('qz_again')}</button>`;
  else h+=`<button class="btn-p w-full" onclick="qzFinish()">${t('qz_finish')}</button>`;
  tk.innerHTML=h;
 }
@@ -1147,7 +1161,7 @@ function renderCoach(){
  if(!lp)out.push(`<p class="text-gray-400">${t('c_pair_none')}</p>`);
  else{
   const mine=pairData&&pairData['r_'+lp.role],ot=pairData&&pairData['r_'+(lp.role=='host'?'guest':'host')];
-  const st=r=>r?r.score+'% '+(r.goal?'✅':'⏳'):'— '+t('c_notaken');
+  const st=r=>r?num(r.score,0,100)+'% '+(r.goal?'✅':'⏳'):'— '+t('c_notaken');
   out.push(`<div>${t('you')}: <b>${st(mine)}</b></div><div>${esc(lp.buddy||t('c_buddy'))}: <b>${st(ot)}</b></div>`,
    `<div class="text-green-500">🔥 ${t('c_pstreak').replace('{n}',pairStreak(Object.keys(pairDays),today))}</div><div class="text-[11px] text-gray-400">${lp.date} · ${t('c_pnote')}</div>`);
  }
@@ -1161,7 +1175,7 @@ function renderCoach(){
  for(let d=1;d<=dim;d++){
   const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,mins=S.hist.filter(x=>x.d==ds),rs=S.cr.filter(x=>x.date==ds);
   const dots=(mins.length?'🟣':'')+(rs.length?scoreCls(rs.reduce((a,r)=>a+r.score,0)/rs.length):'');
-  h+=`<button onclick="calPick('${ds}')" class="aspect-square rounded-xl text-sm flex flex-col items-center justify-center bg-gray-100 dark:bg-line ${ds==calSel?'ring-2 ring-nthu-500':''} ${ds==today?'font-bold text-nthu-500':''}"><span>${d}</span><span class="text-[10px] h-4 leading-4">${dots}</span></button>`;
+  h+=`<button onclick="calPick('${ds}')" aria-label="${ds}" aria-pressed="${ds==calSel}" class="aspect-square rounded-xl text-sm flex flex-col items-center justify-center bg-gray-100 dark:bg-line ${ds==calSel?'ring-2 ring-nthu-500':''} ${ds==today?'font-bold text-nthu-500':''}"><span>${d}</span><span class="text-[10px] h-4 leading-4">${dots}</span></button>`;
  }
  $('cal').innerHTML=h;
  // day details
@@ -1338,7 +1352,7 @@ async function asAsk(raw){
  if(AS_URL){const w=asMsg('bot','…');r=await asRemote(q,asLang(q));w.remove()}
  asReply(r||asLocal(q));
 }
-function asSubmit(e){e.preventDefault();const i=$('as-in');const v=i.value;i.value='';asAsk(v)}
+function asSubmit(e){e.preventDefault();const i=$('as-in');if(Date.now()-asLast<800)return;const v=i.value;i.value='';asAsk(v)}
 function asGo(k){const f=AS_ACTIONS[k];if(!f)return;$('as-panel').classList.add('hidden');f()}
 function asToggle(){
  const p=$('as-panel');p.classList.toggle('hidden');

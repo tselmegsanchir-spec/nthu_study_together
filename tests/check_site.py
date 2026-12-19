@@ -270,6 +270,39 @@ with sync_playwright() as p:
     for w in (390, 1280):
         pg.set_viewport_size({"width": w, "height": 900}); pg.evaluate("show('coach')")
         if pg.evaluate("document.documentElement.scrollWidth>document.documentElement.clientWidth+1"): fail(f"horizontal overflow at {w}")
+    # --- hostile database records (any visitor can write to the DB) ---
+    pg.evaluate("show('lobby')")
+    pg.evaluate("""(()=>{const db=firebase.database();const now=Date.now();
+      db.ref('lobby/evil1').set({uid:'e1',n:'<img src=x onerror="window.__x=1">',d:'<b onmouseover=1>',m:'strict',l:'main',a:2,topic:'<svg onload="window.__y=1">',ts:now,rs:'<img src=x onerror=window.__z=1>',rn:'<i>'});
+      db.ref("lobby/q'uote").set({uid:'e2',n:'key with quote',m:'strict',l:'main',a:1,topic:'x',ts:now});
+      db.ref('lobby/broken').set({uid:'e3',m:'social',l:'hs',a:99,ts:now});
+      db.ref('lobby/good1').set({uid:'e4',n:'Good Person',d:'Library',m:'strict',l:'main',a:3,topic:'Calculus',ts:now});
+      db.ref('plans/evilp').set({rid:'p1',n:'<img src=x onerror=window.__x=2>',a:'zzz',m:'strict',l:'main',topic:'<svg onload=window.__y=2>',at:now+36e5,rs:'<u>',rn:7});
+      db.ref('plans/notaplan').set({junk:true});})()""")
+    pg.wait_for_timeout(300)
+    if pg.evaluate("[window.__x,window.__y,window.__z]") != [None, None, None]: fail("stored XSS through a database record")
+    if pg.evaluate("document.querySelectorAll('#lobby [onerror],#lobby [onload],#lobby [onmouseover],#plans [onerror],#plans [onload]').length") != 0: fail("unescaped markup in the lobby or plans")
+    lt = pg.inner_text("#lobby")
+    if "Good Person" not in lt: fail("one broken record must not hide the good ones")
+    if "q'uote" in pg.evaluate("[...document.querySelectorAll('#lobby button')].map(b=>b.getAttribute('onclick')).join(' ')"): fail("database key with a quote must be ignored")
+    if "<img" not in pg.inner_text("#plans") and "NTHU Student" not in pg.inner_text("#plans") and "img src" not in pg.inner_text("#plans"): fail("hostile plan should be shown as text, not dropped silently or run")
+    pg.evaluate("firebase.database().ref('lobby').set(null);firebase.database().ref('plans').set(null)")
+    # --- review fixes: tolerant quiz JSON, answer forms, unique svg ids, guide keeps text when rate limited ---
+    Q = '[{"q":"Pick one","options":["Alpha one","Beta two","Gamma three","Delta four"],"answer":"%s"}]'
+    wrap = lambda a: "Here is your quiz [see below]:\n```json\n" + (Q % a) + "\n```\nHope this helps [1]"
+    for a, want in (("B", 1), ("Option C", 2), ("(d)", 3), ("b.", 1), ("C. Gamma three", 2), ("delta four", 3)):
+        r = pg.evaluate("t=>parseQuiz(t)", wrap(a))
+        if "qs" not in r or r["qs"][0]["a"] != want: fail(f"quiz answer form {a!r} -> {r}")
+    r = pg.evaluate("t=>parseQuiz(t)", Q % "A. Gamma three")
+    if "qs" in r: fail("a letter that does not match the option text must be rejected")
+    r = pg.evaluate("t=>parseQuiz(t)", Q.replace("Alpha one", "A hash table") % "A hash table")
+    if "qs" not in r or r["qs"][0]["a"] != 0: fail("an answer given as the option text must still work")
+    ids = pg.evaluate("[...document.querySelectorAll('svg linearGradient')].map(g=>g.id)")
+    if len(ids) != len(set(ids)): fail("duplicate svg gradient ids")
+    pg.evaluate("asLast=Date.now()"); pg.click("#as-btn") if pg.is_hidden("#as-panel") else None
+    pg.fill("#as-in", "keep me"); pg.press("#as-in", "Enter")
+    if pg.input_value("#as-in") != "keep me": fail("guide input must keep the text when the question is rate limited")
+    pg.evaluate("asLast=0"); pg.evaluate("$('as-panel').classList.add('hidden')")
     # --- design: skins, text size, local avatars ---
     pg.evaluate("show('profile')")
     if pg.evaluate("document.querySelectorAll('#avs svg').length") != 6: fail("6 local SVG avatars expected in the profile")
