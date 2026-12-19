@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NTHU StudyBuddy 💜</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{nthu:{500:'#8A2BE2',600:'#7B1FA2',700:'#5e1488'},dk:'#0F0F13',card:'#181820',line:'#2A2A38'}}}}</script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{nthu:{300:'rgb(var(--n3) / <alpha-value>)',500:'rgb(var(--n5) / <alpha-value>)',600:'rgb(var(--n6) / <alpha-value>)',700:'rgb(var(--n7) / <alpha-value>)'},dk:'#0F0F13',card:'#181820',line:'#2A2A38'}}}}</script>
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
@@ -14,6 +14,28 @@
 <style>
 .hidden{display:none!important}
 body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+:root{--n3:216 180 254;--n5:138 43 226;--n6:123 31 162;--n7:94 20 136;--n8:88 28 135}
+html[data-skin="ocean"]{--n3:147 197 253;--n5:37 99 235;--n6:29 78 216;--n7:30 64 175;--n8:23 37 84}
+html[data-skin="forest"]{--n3:134 239 172;--n5:22 163 74;--n6:21 128 61;--n7:20 83 45;--n8:5 46 22}
+html[data-skin="sunset"]{--n3:253 186 116;--n5:234 88 12;--n6:194 65 12;--n7:154 52 18;--n8:124 45 18}
+html[data-skin="rose"]{--n3:249 168 212;--n5:219 39 119;--n6:190 24 93;--n7:157 23 77;--n8:131 24 67}
+html[data-skin="slate"]{--n3:203 213 225;--n5:71 85 105;--n6:51 65 85;--n7:30 41 59;--n8:15 23 42}
+html{font-size:16px}html[data-fs="l"]{font-size:18px}
+.hero-bg{background:linear-gradient(135deg,rgb(var(--n7)),rgb(var(--n8)) 55%,#0F0F13)}
+body{line-height:1.55;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid rgb(var(--n5));outline-offset:2px}
+/* readability: small grey text was too faint on white, cards had no depth in light mode, tap targets were small */
+html:not(.dark) .text-gray-400{color:#6b7280}
+html:not(.dark) .text-gray-500{color:#4b5563}
+html:not(.dark) .card{box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.05)}
+.dark .card{box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
+.text-\[10px\]{font-size:11px!important}.text-\[11px\]{font-size:12px!important}
+.btn-p,.btn-g{min-height:40px}
+.card{transition:box-shadow .2s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#sk-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:60}
+.sk-dot{width:30px;height:30px;border-radius:9999px;border:3px solid transparent;outline:1px solid rgba(128,128,128,.4)}
+.sk-dot.on{border-color:#fff;box-shadow:0 0 0 2px rgb(var(--n5))}
 </style>
 <style type="text/tailwindcss">
 @layer components{
@@ -35,7 +57,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC"
 <header class="sticky top-0 z-40 bg-white/80 dark:bg-card/80 backdrop-blur border-b border-gray-200 dark:border-line px-4 py-3">
  <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
   <div class="flex items-center gap-2 cursor-pointer" onclick="show('home')">
-   <div id="logo" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-nthu-700 to-nthu-500 flex items-center justify-center overflow-hidden">💜</div>
+   <div id="logo" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-nthu-700 to-nthu-500 flex items-center justify-center overflow-hidden"><svg viewBox="0 0 40 40" class="w-7 h-7" aria-hidden="true"><path d="M5 12Q13 9 20 13Q27 9 35 12V30Q27 27 20 31Q13 27 5 30Z" fill="#fff"/><path d="M20 13V31" stroke="#8A2BE2" stroke-width="1.6" opacity=".5"/><circle cx="13.5" cy="20" r="2.6" fill="#7B1FA2"/><circle cx="26.5" cy="20" r="2.6" fill="#7B1FA2"/><path d="M9.5 27Q13.5 22.5 17.5 27ZM22.5 27Q26.5 22.5 30.5 27Z" fill="#7B1FA2"/></svg></div>
    <div><div class="font-extrabold leading-tight">NTHU StudyBuddy</div><div class="text-[10px] text-gray-400 leading-tight">National Tsing Hua University</div></div>
   </div>
   <nav class="order-last md:order-none w-full md:w-auto flex gap-1 overflow-x-auto bg-gray-100 dark:bg-dk p-1 rounded-xl">
@@ -49,6 +71,13 @@ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC"
    <button id="help-btn" onclick="startTour()" aria-label="Help" class="btn-g !px-3">❓</button>
    <button id="auth-btn" onclick="authClick()" class="btn-g !px-3 text-xs"></button>
    <button id="th" onclick="toggleTheme()" class="btn-g !px-3"></button>
+   <div class="relative"><button id="sk-btn" onclick="toggleSkin(event)" aria-label="Colors" aria-expanded="false" class="btn-g !px-3">🎨</button>
+    <div id="sk-pop" class="hidden card !p-3 w-56 space-y-3 shadow-xl">
+     <div class="text-xs font-bold" data-i="sk_t"></div>
+     <div id="sk-dots" class="flex gap-2 flex-wrap"></div>
+     <div class="text-xs font-bold" data-i="sk_fs"></div>
+     <div class="flex gap-2"><button id="fs-m" class="btn-g !py-1.5 flex-1" onclick="setFs('m')">A</button><button id="fs-l" class="btn-g !py-1.5 flex-1 !text-lg" onclick="setFs('l')">A+</button></div>
+    </div></div>
    <button id="lg" onclick="toggleLang()" class="btn-g !px-3 text-xs"></button>
    <button id="hd-av" onclick="show('profile')" class="w-9 h-9 rounded-full overflow-hidden border-2 border-nthu-500"></button>
   </div>
@@ -59,9 +88,9 @@ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC"
 
 <!-- HOME -->
 <section id="v-home" class="space-y-6">
- <div class="rounded-3xl p-8 sm:p-12 bg-gradient-to-br from-nthu-700 via-purple-900 to-dk text-white">
+ <div class="rounded-3xl p-8 sm:p-12 hero-bg text-white">
   <div id="tour-live" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs mb-4"><span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span><span data-i="live"></span><span>·</span><span id="live"></span></div>
-  <h1 class="text-4xl sm:text-6xl font-extrabold leading-tight"><span data-i="hero1"></span><br><span class="text-purple-300" data-i="hero2"></span></h1>
+  <h1 class="text-4xl sm:text-6xl font-extrabold leading-tight"><span data-i="hero1"></span><br><span class="text-nthu-300" data-i="hero2"></span></h1>
   <p class="mt-4 max-w-xl text-gray-300" data-i="hero_p"></p>
   <div class="mt-6 flex flex-wrap gap-3">
    <button id="tour-quick" class="btn-p !bg-white !text-nthu-700" onclick="openSetup()" data-i="b_quick"></button>
@@ -69,19 +98,19 @@ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC"
    <a id="video-link" class="btn-g !bg-white/10 !text-white hidden" target="_blank" rel="noopener" data-i="b_video"></a>
   </div>
 
- <div id="libpulse" class="rounded-2xl border border-purple-200 bg-white p-4 hidden">
+ <div id="libpulse" class="rounded-2xl border border-nthu-500/30 bg-white dark:bg-card dark:border-line p-4 hidden">
   <div class="flex items-center justify-between mb-2"><b data-i="lp_t"></b><span id="lp-up" class="text-xs text-gray-500"></span></div>
   <div class="grid grid-cols-3 gap-3 text-center">
-   <div><div id="lp-main" class="text-xl font-bold text-nthu-700">–</div><div class="text-xs text-gray-500" data-i="loc_main"></div></div>
-   <div><div id="lp-moon" class="text-xl font-bold text-nthu-700">–</div><div class="text-xs text-gray-500" data-i="lp_moon"></div></div>
-   <div><div id="lp-hs" class="text-xl font-bold text-nthu-700">–</div><div class="text-xs text-gray-500" data-i="loc_hs"></div></div>
+   <div><div id="lp-main" class="text-xl font-bold text-nthu-700 dark:text-nthu-300">–</div><div class="text-xs text-gray-500" data-i="loc_main"></div></div>
+   <div><div id="lp-moon" class="text-xl font-bold text-nthu-700 dark:text-nthu-300">–</div><div class="text-xs text-gray-500" data-i="lp_moon"></div></div>
+   <div><div id="lp-hs" class="text-xl font-bold text-nthu-700 dark:text-nthu-300">–</div><div class="text-xs text-gray-500" data-i="loc_hs"></div></div>
   </div>
   <div class="text-[10px] text-gray-400 mt-2" data-i="lp_src"></div>
  </div> </div>
  <div class="grid md:grid-cols-3 gap-4">
   <div class="card"><div class="text-xs text-gray-500" data-i="s_streak"></div><div id="st-streak" class="text-3xl font-extrabold">0</div><div class="text-xs text-green-500" data-i="s_freeze"></div></div>
   <div class="card"><div class="text-xs text-gray-500" data-i="s_title"></div><div id="st-title" class="text-xl font-bold mt-1"></div><div id="st-hours" class="text-xs text-gray-400"></div></div>
-  <div class="card"><div class="text-xs text-gray-500" data-i="s_rating"></div><div id="st-rating" class="text-3xl font-extrabold">—</div><div id="st-rsub" class="text-xs text-purple-400"></div></div>
+  <div class="card"><div class="text-xs text-gray-500" data-i="s_rating"></div><div id="st-rating" class="text-3xl font-extrabold">—</div><div id="st-rsub" class="text-xs text-nthu-500"></div></div>
  </div>
  <div class="space-y-3">
   <h2 class="text-xl font-bold" data-i="how_t"></h2>
@@ -130,7 +159,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC"
    <div class="h-2 rounded-full bg-gray-200 dark:bg-line overflow-hidden mt-3"><div id="bar" class="h-full bg-nthu-500 transition-all" style="width:0"></div></div>
    <div class="flex justify-between text-xs text-gray-400 mt-1"><span id="s-round"></span><span id="s-passes"></span></div>
   </div>
-  <div id="left-note" class="hidden text-sm p-3 rounded-xl bg-purple-500/10" data-i="left_note"></div>
+  <div id="left-note" class="hidden text-sm p-3 rounded-xl bg-nthu-500/10" data-i="left_note"></div>
   <div id="pass-on" class="hidden text-sm p-3 rounded-xl bg-yellow-500/10 text-yellow-600 dark:text-yellow-400"><span id="pass-msg"></span> <button id="b-back" class="btn-g ml-2 !py-1" onclick="backFromPass()" data-i="b_back"></button></div>
   <div class="flex flex-wrap justify-center gap-3">
    <button id="b-pass" class="btn-g" onclick="usePass()" data-i="b_pass"></button>
@@ -361,7 +390,7 @@ ice0:'Which assignment are you focusing on today?',ice1:'How much of your homewo
 rp0:'Haha same here!',rp1:'Nice, keep going 💪',rp2:'Another round?',
 t_break:'Break time ☕',t_focus:'Back to focus ⚡',t_done:'Session saved 🎉',t_short:'Under 1 minute, so this session was not counted.',t_report:'Silent report sent 🛡',t_freeze:'🧊 Streak Freeze used',t_posted:'Session published ✅',
 r_t:'⭐ Session finished',r_d:'Rate your buddy',r_quiet:'🤫 Quiet',r_focus:'⚡ Focused',r_friend:'🤝 Friendly',r_go:'Submit',r_rep:'🛡 Silent report',
-p_name:'NTHU Student',p_av:'Choose your avatar',p_bg:'🎖 Titles & badges',you:'You',
+p_name:'NTHU Student',sk_t:'Color theme',sk_fs:'Text size',p_av:'Choose your avatar',p_bg:'🎖 Titles & badges',you:'You',
 av1:'Tech & Code',av2:'Sporty & Chill',av3:'Classic Scholar',av4:'Boba Lover',av5:'Creative Design',av6:'Focus Achiever',
 bg1:'First session',bg2:'3-day streak',bg3:'Night Owl',bg4:'NTHU Library Boss',bg5:'0.01% Focus Master',
 ti0:'Newcomer',ti1:'Library Regular',ti2:'NTHU Library Boss',ti3:'0.01% Focus Master',
@@ -420,7 +449,7 @@ ice0:'你今天主要在準備哪一科的作業？',ice1:'作業完成幾成了
 rp0:'哈哈我也是！',rp1:'太棒了，繼續加油 💪',rp2:'再來一輪？',
 t_break:'休息時間 ☕',t_focus:'回到專注 ⚡',t_done:'已記錄本次讀書 🎉',t_short:'不到 1 分鐘，本次不列入計算。',t_report:'已匿名檢舉 🛡',t_freeze:'🧊 已使用凍結卡',t_posted:'揪團已發佈 ✅',
 r_t:'⭐ 讀書結束',r_d:'為你的夥伴評分',r_quiet:'🤫 安靜',r_focus:'⚡ 專注',r_friend:'🤝 友善',r_go:'送出',r_rep:'🛡 匿名檢舉',
-p_name:'清大同學',p_av:'選擇頭像',p_bg:'🎖 稱號與勳章',you:'你',
+p_name:'清大同學',sk_t:'配色主題',sk_fs:'文字大小',p_av:'選擇頭像',p_bg:'🎖 稱號與勳章',you:'你',
 av1:'科技程式',av2:'運動悠閒',av3:'經典學霸',av4:'手搖飲愛好者',av5:'創意設計',av6:'專注達人',
 bg1:'第一次讀書',bg2:'連續 3 天',bg3:'夜貓子',bg4:'清大圖書館之王',bg5:'0.01% 專注大師',
 ti0:'新手',ti1:'圖書館常客',ti2:'清大圖書館之王',ti3:'0.01% 專注大師',
@@ -448,14 +477,23 @@ ru6:'<b>小教練成績：</b>夥伴只會看到你的分數和是否完成目�
 const $=id=>document.getElementById(id);
 const t=k=>(T[S.lang]&&T[S.lang][k])||T.en[k]||k;
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S={lang:'en',theme:'dark',av:0,min:0,ses:0,streak:0,last:0,frz:-1,owl:0,hist:[],cr:[],lastPair:null};   // hist = finished sessions, cr = Coach results, lastPair = last buddy session
+let S={lang:'en',theme:'dark',skin:'violet',fs:'m',av:0,min:0,ses:0,streak:0,last:0,frz:-1,owl:0,hist:[],cr:[],lastPair:null};   // hist = finished sessions, cr = Coach results, lastPair = last buddy session
 try{Object.assign(S,JSON.parse(localStorage.getItem('nthu_sb')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('nthu_sb',JSON.stringify(S))}catch(e){}};
 const MODE={strict:{f:50,b:10},social:{f:50,b:15}};
 const AV=[
  {id:'TechCoder',f:'tech',g:'m',k:'av1'},{id:'SportyChill',f:'sporty',g:'m',k:'av2'},{id:'ClassicScholar',f:'scholar',g:'m',k:'av3'},
  {id:'BobaLover',f:'boba',g:'f',k:'av4'},{id:'CreativeDesign',f:'creative',g:'f',k:'av5'},{id:'FocusAchiever',f:'focus',g:'f',k:'av6'}];
-const img=(a,c)=>`<img class="${c||''}" alt="" src="images/avatar-${a.f}.png" onerror="this.onerror=null;this.src='https://api.dicebear.com/7.x/bottts/svg?seed=${a.id}'">`;
+/* Avatars are small flat illustrations drawn here as SVG: no image files, no external service, works offline. */
+const AVD={
+ tech:{bg:['#6366f1','#22d3ee'],skin:'#f1c9a5',shirt:'#1e293b',hair:'<path d="M33 45Q32 23 50 24Q68 23 67 45Q61 33 50 34Q39 33 33 45Z" fill="#2b2b3a"/>',top:'<path d="M30.5 50C30 14 70 14 69.5 50" fill="none" stroke="#94a3b8" stroke-width="3.6" stroke-linecap="round"/><rect x="27" y="44" width="7" height="13" rx="3" fill="#475569"/><rect x="66" y="44" width="7" height="13" rx="3" fill="#475569"/>',face:'<rect x="36" y="42" width="12" height="9" rx="3" fill="none" stroke="#0f172a" stroke-width="1.6"/><rect x="52" y="42" width="12" height="9" rx="3" fill="none" stroke="#0f172a" stroke-width="1.6"/><path d="M48 46H52" stroke="#0f172a" stroke-width="1.6"/>',extra:'<rect x="40" y="82" width="20" height="6" rx="2" fill="#22d3ee"/>'},
+ sporty:{bg:['#f97316','#fde047'],skin:'#e0ac82',shirt:'#0ea5e9',hair:'',top:'<path d="M32 40Q50 12 68 40Z" fill="#ef4444"/><path d="M50 38Q70 34 78 41Q64 43 50 42Z" fill="#b91c1c"/><circle cx="50" cy="22" r="2.5" fill="#fff"/>',face:'',extra:'<path d="M43 80L50 90L57 80" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'},
+ scholar:{bg:['#7c3aed','#c4b5fd'],skin:'#f1c9a5',shirt:'#312e81',hair:'<path d="M33 46Q30 22 52 24Q70 25 67 46Q64 34 50 33Q39 34 33 46Z" fill="#4b2e1e"/>',top:'',face:'<circle cx="43" cy="47" r="6.5" fill="none" stroke="#7c2d12" stroke-width="1.6"/><circle cx="57" cy="47" r="6.5" fill="none" stroke="#7c2d12" stroke-width="1.6"/><path d="M49.5 47H50.5" stroke="#7c2d12" stroke-width="1.6"/>',extra:'<path d="M44 74L50 80L56 74L50 70Z" fill="#fbbf24"/><rect x="62" y="76" width="16" height="12" rx="2" fill="#f59e0b"/><path d="M62 82H78" stroke="#fff" stroke-width="1.4"/>'},
+ boba:{bg:['#f472b6','#fde68a'],skin:'#f6d3b3',shirt:'#fda4af',back:'<path d="M29 52Q26 20 50 21Q74 20 71 52L72 72Q60 63 50 63Q40 63 28 72Z" fill="#3b2a24"/>',hair:'<path d="M34 44Q36 28 50 28Q64 28 66 44Q58 36 50 36Q42 36 34 44Z" fill="#3b2a24"/>',top:'',face:'',extra:'<rect x="62" y="64" width="15" height="24" rx="3" fill="#d6a77a"/><rect x="60" y="61" width="19" height="5" rx="2" fill="#fff"/><path d="M71 61L74 50" stroke="#f43f5e" stroke-width="2.4" stroke-linecap="round"/><circle cx="66" cy="83" r="1.8" fill="#3b2a24"/><circle cx="71" cy="85" r="1.8" fill="#3b2a24"/><circle cx="74" cy="82" r="1.8" fill="#3b2a24"/>'},
+ creative:{bg:['#10b981','#a7f3d0'],skin:'#c98f66',shirt:'#be185d',hair:'<path d="M32 50Q28 26 50 26Q72 26 68 50Q66 38 50 36Q34 38 32 50Z" fill="#1f2937"/>',top:'<ellipse cx="54" cy="29" rx="20" ry="8" fill="#e11d48" transform="rotate(-8 54 29)"/><circle cx="62" cy="20" r="2.6" fill="#e11d48"/>',face:'',extra:'<circle cx="33" cy="54" r="2" fill="#fbbf24"/><circle cx="67" cy="54" r="2" fill="#fbbf24"/><circle cx="64" cy="78" r="4" fill="#fde047"/><circle cx="72" cy="82" r="3.4" fill="#38bdf8"/><circle cx="58" cy="84" r="3.2" fill="#a78bfa"/>'},
+ focus:{bg:['#0ea5e9','#6366f1'],skin:'#e8b996',shirt:'#0f172a',hair:'<path d="M33 43Q33 24 50 24Q67 24 67 43Q60 34 50 35Q40 34 33 43Z" fill="#7c3f1d"/>',top:'<rect x="32" y="35" width="36" height="5" rx="2.5" fill="#fbbf24"/>',face:'',extra:'<path d="M50 72L52.2 77L57.5 77.4L53.5 80.8L54.8 86L50 83.2L45.2 86L46.5 80.8L42.5 77.4L47.8 77Z" fill="#fbbf24"/>'}};
+const avSvg=a=>{const d=AVD[a.f],u='g'+a.f;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${d.bg[0]}"/><stop offset="1" stop-color="${d.bg[1]}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${u})"/>${d.back||''}<path d="M16 100Q18 68 50 66Q82 68 84 100Z" fill="${d.shirt}"/><rect x="44" y="58" width="12" height="12" rx="4" fill="${d.skin}"/><ellipse cx="50" cy="46" rx="17" ry="19" fill="${d.skin}"/>${d.hair}<circle cx="43" cy="47" r="2" fill="#1f2937"/><circle cx="57" cy="47" r="2" fill="#1f2937"/>${d.face}<path d="M44 55Q50 61 56 55" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/><circle cx="38" cy="53" r="3" fill="#f87171" opacity=".25"/><circle cx="62" cy="53" r="3" fill="#f87171" opacity=".25"/>${d.top}${d.extra}</svg>`};
+const img=(a,c)=>`<span class="block ${c||''}" role="img" aria-label="${a.id}">${avSvg(a)}</span>`;
 let qzDraft=null,qzTopic='',qzRun=null,libData=null,asLast=0,asOpened=false;
 let coachRef=null,pairRefs=[],pairData=null,pairDays={},calM=new Date(),calSel='';calM.setDate(1);
 let ses=null,sd=null,sref=null,chatRef=null,pending=null,rate=5,lastPh='',offset=0,online=0,studying=0,lobby=[],plans=[],view='home';
@@ -512,7 +550,16 @@ function show(v){
  if(v=='coach')renderCoach();
  scrollTo(0,0);
 }
-function applyTheme(){document.documentElement.classList.toggle('dark',S.theme=='dark');$('th').textContent=S.theme=='dark'?'🌙':'☀️'}
+const SKINS={violet:'#8A2BE2',ocean:'#2563eb',forest:'#16a34a',sunset:'#ea580c',rose:'#db2777',slate:'#475569'};
+function applyTheme(){const h=document.documentElement;h.classList.toggle('dark',S.theme=='dark');$('th').textContent=S.theme=='dark'?'🌙':'☀️';
+ if(!SKINS[S.skin])S.skin='violet';if(S.fs!='l')S.fs='m';h.dataset.skin=S.skin;h.dataset.fs=S.fs;
+ $('sk-dots').innerHTML=Object.keys(SKINS).map(k=>`<button class="sk-dot ${k==S.skin?'on':''}" style="background:${SKINS[k]}" aria-label="${k}" onclick="setSkin('${k}')"></button>`).join('');
+ $('fs-m').classList.toggle('!bg-nthu-500',S.fs=='m');$('fs-m').classList.toggle('!text-white',S.fs=='m');$('fs-l').classList.toggle('!bg-nthu-500',S.fs=='l');$('fs-l').classList.toggle('!text-white',S.fs=='l')}
+function setSkin(k){if(!SKINS[k])return;S.skin=k;save();applyTheme()}
+function setFs(f){S.fs=f=='l'?'l':'m';save();applyTheme()}
+function toggleSkin(e){e&&e.stopPropagation();const p=$('sk-pop'),o=p.classList.toggle('hidden');$('sk-btn').setAttribute('aria-expanded',String(!o))}
+document.addEventListener('click',e=>{const p=$('sk-pop');if(p&&!p.classList.contains('hidden')&&!p.contains(e.target)){p.classList.add('hidden');$('sk-btn').setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){const p=$('sk-pop');if(p)p.classList.add('hidden')}});
 function toggleTheme(){S.theme=S.theme=='dark'?'light':'dark';save();applyTheme()}
 function applyLang(){
  document.documentElement.lang=S.lang=='zh'?'zh-Hant':'en';
@@ -1157,7 +1204,6 @@ function tourPlace(){
 addEventListener('resize',tourPlace);addEventListener('scroll',tourPlace,true);
 
 /* ---------- INIT ---------- */
-(function(){const im=new Image();im.onload=()=>{$('logo').innerHTML='<img src="images/logo.png" class="w-full h-full object-cover" alt="">'};im.src='images/logo.png'})();
 applyTheme();renderHdr();applyLang();show('home');restoreSession();watchPair();
 setTimeout(()=>{let seen=0;try{seen=localStorage.getItem('nthu_tour')}catch(e){}if(!seen&&!ses&&!sessionStorage.getItem('cur'))startTour()},900);
 

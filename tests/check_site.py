@@ -269,6 +269,26 @@ with sync_playwright() as p:
     for w in (390, 1280):
         pg.set_viewport_size({"width": w, "height": 900}); pg.evaluate("show('coach')")
         if pg.evaluate("document.documentElement.scrollWidth>document.documentElement.clientWidth+1"): fail(f"horizontal overflow at {w}")
+    # --- design: skins, text size, local avatars ---
+    pg.evaluate("show('profile')")
+    if pg.evaluate("document.querySelectorAll('#avs svg').length") != 6: fail("6 local SVG avatars expected in the profile")
+    if "dicebear" in pg.content(): fail("external avatar service still referenced")
+    for k in ("ocean", "forest", "sunset", "rose", "slate", "violet"):
+        pg.evaluate(f"setSkin('{k}')")
+        if pg.evaluate("document.documentElement.dataset.skin") != k or json.loads(pg.evaluate("localStorage.getItem('nthu_sb')"))["skin"] != k: fail("skin not applied/saved: " + k)
+    pg.evaluate("setSkin('hacker')")
+    if pg.evaluate("document.documentElement.dataset.skin") != "violet": fail("unknown skin must be ignored")
+    pg.evaluate("setFs('l')")
+    if pg.evaluate("document.documentElement.dataset.fs") != "l": fail("text size l")
+    pg.evaluate("setFs('x')")
+    if pg.evaluate("document.documentElement.dataset.fs") != "m": fail("bad text size must fall back to m")
+    pg.evaluate("toggleSkin()")
+    if pg.evaluate("document.getElementById('sk-pop').classList.contains('hidden')"): fail("skin popover should open")
+    pg.keyboard.press("Escape")
+    if not pg.evaluate("document.getElementById('sk-pop').classList.contains('hidden')"): fail("Escape should close the skin popover")
+    pg.evaluate("S.skin='ocean';save();location.reload()"); pg.wait_for_timeout(300)
+    if pg.evaluate("document.documentElement.dataset.skin") != "ocean": fail("skin should survive reload")
+    pg.evaluate("setSkin('violet')")
     pg.screenshot(path="/tmp/coach_zh.png", full_page=True)
     errs = [e for e in errs if "tailwind" not in e.lower()]
     if errs: fail("page errors: " + "; ".join(errs[:3]))
