@@ -1324,7 +1324,7 @@ function asReply(r){
  const d=asMsg('bot',r.text);
  if(r.source=='ai'){const s=document.createElement('div');s.className='text-[10px] text-gray-400 mt-1';s.textContent='AI';d.appendChild(s)}
  const row=document.createElement('div');row.className='flex flex-wrap gap-1 mt-2';
- if(r.go)asBtn(row,t('as_go_'+r.go),()=>asGo(r.go));
+ if(r.go)asBtn(row,t('as_go_'+r.go)+' →',()=>asGo(r.go),'btn-p !py-1.5 !px-3 text-xs');
  if(r.alt)asBtn(row,t('as_related')+' '+r.alt.q[S.lang],()=>asAsk(r.alt.q[S.lang]));
  if(row.children.length)d.appendChild(row);
  if(r.none)asChips();
