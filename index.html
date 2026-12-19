@@ -155,8 +155,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC"
  <div class="card space-y-2"><h3 class="font-bold text-sm" data-i="c_pair_t"></h3><div id="c-pair" class="text-sm space-y-1"></div></div>
  <div id="qz" class="card space-y-3">
   <h3 class="font-bold text-sm" data-i="qz_t"></h3>
-  <div id="qz-info" class="text-sm space-y-1"></div>
-  <div id="qz-make" class="hidden space-y-3">
+  <div id="qz-make" class="space-y-3">
    <p class="text-xs text-gray-500" data-i="qz_how"></p>
    <button class="btn-g" onclick="qzCopyPrompt()" data-i="qz_prompt_btn"></button>
    <details class="text-xs text-gray-500"><summary class="cursor-pointer" data-i="qz_show_prompt"></summary><textarea id="qz-prompt" readonly rows="8" class="inp mt-2 font-mono"></textarea></details>
@@ -370,7 +369,7 @@ c_link:'Share my score with my last study buddy',c_save:'Save result',c_json:'Pa
 c_need:'Please enter a score from 0 to 100.',c_saved:'Result saved ✅',c_offline:'Could not reach the database. The result is kept on this device.',
 c_day:'Day details',c_nothing:'Nothing recorded on this day.',c_sess:'{m} min focused{b}',c_res:'{s} · {p}% · {g}',c_goal_ok:'goal done',c_goal_no:'goal not done',c_missed:'missed',
 c_review_t:'🔁 Review next time',c_review_d:'Topics you missed in the last 8 days, to review again:',c_review_none:'No topics to review. Nice!',
-c_wd:'Su,Mo,Tu,We,Th,Fr,Sa',pl_title:'🗓 Study Plans',pl_desc:'Announce when and where you will study. One partner can say "I\'m in", then you meet and check in with the QR code.',pl_new:'➕ Plan a session',pl_now:'🟢 Sitting right now',pl_form_d:'Pick the time you will be at the library. A partner can join your plan (1 partner per plan).',pl_go:'Publish plan',pl_today:'Today',pl_tmr:'Tomorrow',pl_in:'✅ I\'m in',pl_leave:'Leave plan',pl_cancel:'Cancel my plan',pl_cancelled:'Plan cancelled.',pl_posted:'Plan published!',pl_joined:'You joined the plan. See you there!',pl_taken:'Someone else just took this plan.',pl_left:'You left the plan.',pl_empty:'No plans yet. Publish yours!',pl_wait:'⏳ Waiting for a partner',pl_with:'🤝 Partner: {n}',pl_mine:'Your plan',pl_open:'📲 Open check-in',pl_go_now:'🤝 Join now',pl_soon:'⏰ Your study plan starts soon! Open the Study Lobby.',pl_past:'Pick a time in the future (within 48 hours).',pl_max:'You already have 3 active plans.',pl_err:'Could not save the plan. Try again.',pl_hint_open:'Check-in opens 10 min before the start time.',pl_wait_host:'Waiting for your partner to open check-in…',qz_t:'🧠 Pair Quiz',qz_none:'Finish a session with a buddy first. Then you have 2 days to quiz each other.',qz_how:'1) Copy the prompt. 2) Give it to your own AI (ChatGPT, Claude, Gemini…) together with the file you studied. 3) Paste the JSON answer here, check the questions and send them to your buddy.',qz_prompt_btn:'📋 Copy AI prompt',qz_show_prompt:'Show the prompt text',qz_prompt_copied:'Prompt copied! Paste it into your AI together with your notes or slides.',qz_paste_ph:'Paste the AI answer (JSON) here',qz_file:'…or choose a .json file',qz_check:'Check questions',qz_teach:'My buddy studies a different subject (show mini-lessons)',qz_topic_ph:'Topic (e.g. Heap sort)',qz_pick_t:'Choose 1–5 questions and tick the correct option:',qz_submit:'📤 Send to my buddy',qz_sent:'Questions sent! 🎉',qz_after:'Session saved! Make a quiz for your buddy below 🧠',qz_mine_sent:'✅ You sent {n} questions.',qz_buddy_got:'{b} answered your questions: {k}/{n} ({p}%)',qz_buddy_wait:'⏳ Waiting for {b} to answer your questions.',qz_wait_q:'⏳ Waiting for {b} to send questions.',qz_take_t:'Answer {b}’s questions',qz_lesson:'📖 Mini-lesson',qz_finish:'Submit answers',qz_answer_all:'Answer every question first.',qz_score:'Your score: {k}/{n} ({p}%). Saved to your calendar.',qz_mode_same:'same subject',qz_mode_teach:'taught by buddy',qz_you:'your answer',qz_exp:'Why:',qz_err_json:'Could not read this as JSON. Copy the whole AI answer.',qz_e_none:'No questions found in this text.',qz_err_q:'Question {i}: {m}',qz_e_fmt:'needs a question, 4 different options and one correct answer.',qz_e_len:'is too long.',qz_max:'Choose between 1 and 5 questions.',qz_need_teach:'Every chosen question needs a mini-lesson (“teach”) in this mode.',qz_err:'Could not save. Try again.',qz_big:'File too large.',qz_ok:'Questions read. Check them below.',qz_count:'{n} selected',l_del:'Delete my room',l_deleted:'Room deleted.',
+c_wd:'Su,Mo,Tu,We,Th,Fr,Sa',pl_title:'🗓 Study Plans',pl_desc:'Announce when and where you will study. One partner can say "I\'m in", then you meet and check in with the QR code.',pl_new:'➕ Plan a session',pl_now:'🟢 Sitting right now',pl_form_d:'Pick the time you will be at the library. A partner can join your plan (1 partner per plan).',pl_go:'Publish plan',pl_today:'Today',pl_tmr:'Tomorrow',pl_in:'✅ I\'m in',pl_leave:'Leave plan',pl_cancel:'Cancel my plan',pl_cancelled:'Plan cancelled.',pl_posted:'Plan published!',pl_joined:'You joined the plan. See you there!',pl_taken:'Someone else just took this plan.',pl_left:'You left the plan.',pl_empty:'No plans yet. Publish yours!',pl_wait:'⏳ Waiting for a partner',pl_with:'🤝 Partner: {n}',pl_mine:'Your plan',pl_open:'📲 Open check-in',pl_go_now:'🤝 Join now',pl_soon:'⏰ Your study plan starts soon! Open the Study Lobby.',pl_past:'Pick a time in the future (within 48 hours).',pl_max:'You already have 3 active plans.',pl_err:'Could not save the plan. Try again.',pl_hint_open:'Check-in opens 10 min before the start time.',pl_wait_host:'Waiting for your partner to open check-in…',qz_t:'🧠 Self-check Quiz',qz_how:'Check that you really learned. 1) Copy the prompt. 2) Give it to your own AI (ChatGPT, Claude, Gemini…) together with the file you studied. 3) Paste its JSON answer here, review the questions and take the quiz. Your buddy only sees your score.',qz_prompt_btn:'📋 Copy AI prompt',qz_show_prompt:'Show the prompt text',qz_prompt_copied:'Prompt copied! Paste it into your AI together with your notes or slides.',qz_paste_ph:'Paste the AI answer (JSON) here',qz_file:'…or choose a .json file',qz_check:'Check questions',qz_topic_ph:'Topic (e.g. Heap sort)',qz_pick_t:'Review: untick bad questions, and tick the right option if the AI got it wrong.',qz_start:'▶ Start the quiz',qz_after:'Session saved! Check what you learned: take a quiz below 🧠',qz_finish:'Submit answers',qz_answer_all:'Answer every question first.',qz_score:'Your score: {k}/{n} ({p}%). Saved to your calendar.',qz_shared:'{b} can see this score (only the score).',qz_again:'🔁 New quiz',qz_you:'your answer',qz_exp:'Why:',qz_err_json:'Could not read this as JSON. Copy the whole AI answer.',qz_e_none:'No questions found in this text.',qz_err_q:'Question {i}: {m}',qz_e_fmt:'needs a question, 4 different options and one correct answer.',qz_e_len:'is too long.',qz_max:'Choose between 1 and 10 questions.',qz_big:'File too large.',qz_ok:'Questions read. Check them below.',qz_count:'{n} selected',l_del:'Delete my room',l_deleted:'Room deleted.',
 t13:'Coach & Calendar 🎯|After studying, the Coach quizzes you from your own notes. Save your score here to fill the calendar. Your buddy sees only the score.',
 ru6:'<b>Coach results:</b> your buddy sees only your score and whether you finished your goal. Your notes and answers stay private. There is no public ranking.'},
 zh:{n_home:'🏠 首頁',n_lobby:'📋 讀書大廳',n_profile:'👤 個人檔案',n_rules:'📖 規範',
@@ -429,7 +428,7 @@ c_link:'把分數分享給我最近的讀書夥伴',c_save:'儲存成績',c_json
 c_need:'請輸入 0 到 100 的分數。',c_saved:'成績已儲存 ✅',c_offline:'無法連上資料庫，成績保存在這個裝置上。',
 c_day:'當日紀錄',c_nothing:'這天沒有紀錄。',c_sess:'專注 {m} 分鐘{b}',c_res:'{s} · {p}% · {g}',c_goal_ok:'目標完成',c_goal_no:'目標未完成',c_missed:'答錯',
 c_review_t:'🔁 下次複習',c_review_d:'最近 8 天答錯的主題，建議再複習：',c_review_none:'沒有需要複習的主題，太棒了！',
-c_wd:'日,一,二,三,四,五,六',pl_title:'🗓 讀書計畫',pl_desc:'先公告你何時、在哪裡讀書。一位夥伴按「我要去」，到時候見面並用 QR 碼報到。',pl_new:'➕ 發起計畫',pl_now:'🟢 現在就坐著的人',pl_form_d:'選擇你會到圖書館的時間。每個計畫可有 1 位夥伴加入。',pl_go:'發布計畫',pl_today:'今天',pl_tmr:'明天',pl_in:'✅ 我要去',pl_leave:'退出計畫',pl_cancel:'取消我的計畫',pl_cancelled:'計畫已取消。',pl_posted:'計畫已發布！',pl_joined:'你已加入計畫，到時見！',pl_taken:'這個計畫剛被別人加入了。',pl_left:'你已退出計畫。',pl_empty:'目前沒有計畫，發布你的吧！',pl_wait:'⏳ 等待夥伴',pl_with:'🤝 夥伴：{n}',pl_mine:'你的計畫',pl_open:'📲 開啟報到',pl_go_now:'🤝 立即加入',pl_soon:'⏰ 你的讀書計畫快開始了！請打開讀書大廳。',pl_past:'請選擇未來 48 小時內的時間。',pl_max:'你已有 3 個進行中的計畫。',pl_err:'無法儲存計畫，請再試一次。',pl_hint_open:'開始前 10 分鐘開放報到。',pl_wait_host:'等待夥伴開啟報到…',qz_t:'🧠 雙人小測驗',qz_none:'先和夥伴完成一次讀書，之後 2 天內可以互相出題。',qz_how:'1) 複製提示詞。2) 連同你讀過的檔案交給你自己的 AI（ChatGPT、Claude、Gemini…）。3) 把 AI 回覆的 JSON 貼到這裡，檢查題目後送給夥伴。',qz_prompt_btn:'📋 複製 AI 提示詞',qz_show_prompt:'顯示提示詞內容',qz_prompt_copied:'已複製！請連同你的筆記或講義貼給你的 AI。',qz_paste_ph:'在此貼上 AI 的回覆（JSON）',qz_file:'…或選擇 .json 檔案',qz_check:'檢查題目',qz_teach:'夥伴讀的是不同科目（顯示迷你教學）',qz_topic_ph:'主題（例如：堆積排序）',qz_pick_t:'選擇 1–5 題，並勾選正確選項：',qz_submit:'📤 送給夥伴',qz_sent:'題目已送出！🎉',qz_after:'已儲存！請在下方為夥伴出題 🧠',qz_mine_sent:'✅ 你已送出 {n} 題。',qz_buddy_got:'{b} 已作答：{k}/{n}（{p}%）',qz_buddy_wait:'⏳ 等待 {b} 回答你的題目。',qz_wait_q:'⏳ 等待 {b} 送出題目。',qz_take_t:'回答 {b} 的題目',qz_lesson:'📖 迷你教學',qz_finish:'送出答案',qz_answer_all:'請先回答每一題。',qz_score:'你的分數：{k}/{n}（{p}%）。已存入你的日曆。',qz_mode_same:'同科目',qz_mode_teach:'由夥伴教學',qz_you:'你的答案',qz_exp:'原因：',qz_err_json:'無法讀取為 JSON，請複製 AI 的完整回覆。',qz_e_none:'文字中找不到題目。',qz_err_q:'第 {i} 題：{m}',qz_e_fmt:'需要題目、4 個不同選項和 1 個正確答案。',qz_e_len:'太長了。',qz_max:'請選擇 1 到 5 題。',qz_need_teach:'此模式下每題都需要迷你教學（“teach”）。',qz_err:'無法儲存，請再試一次。',qz_big:'檔案太大。',qz_ok:'已讀取題目，請在下方檢查。',qz_count:'已選 {n} 題',l_del:'刪除我的房間',l_deleted:'房間已刪除。',
+c_wd:'日,一,二,三,四,五,六',pl_title:'🗓 讀書計畫',pl_desc:'先公告你何時、在哪裡讀書。一位夥伴按「我要去」，到時候見面並用 QR 碼報到。',pl_new:'➕ 發起計畫',pl_now:'🟢 現在就坐著的人',pl_form_d:'選擇你會到圖書館的時間。每個計畫可有 1 位夥伴加入。',pl_go:'發布計畫',pl_today:'今天',pl_tmr:'明天',pl_in:'✅ 我要去',pl_leave:'退出計畫',pl_cancel:'取消我的計畫',pl_cancelled:'計畫已取消。',pl_posted:'計畫已發布！',pl_joined:'你已加入計畫，到時見！',pl_taken:'這個計畫剛被別人加入了。',pl_left:'你已退出計畫。',pl_empty:'目前沒有計畫，發布你的吧！',pl_wait:'⏳ 等待夥伴',pl_with:'🤝 夥伴：{n}',pl_mine:'你的計畫',pl_open:'📲 開啟報到',pl_go_now:'🤝 立即加入',pl_soon:'⏰ 你的讀書計畫快開始了！請打開讀書大廳。',pl_past:'請選擇未來 48 小時內的時間。',pl_max:'你已有 3 個進行中的計畫。',pl_err:'無法儲存計畫，請再試一次。',pl_hint_open:'開始前 10 分鐘開放報到。',pl_wait_host:'等待夥伴開啟報到…',qz_t:'🧠 自我檢測小測驗',qz_how:'檢查自己是否真的學會了。1) 複製提示詞。2) 連同你讀過的檔案交給你自己的 AI（ChatGPT、Claude、Gemini…）。3) 把 AI 回覆的 JSON 貼到這裡，檢查題目後開始作答。夥伴只會看到你的分數。',qz_prompt_btn:'📋 複製 AI 提示詞',qz_show_prompt:'顯示提示詞內容',qz_prompt_copied:'已複製！請連同你的筆記或講義貼給你的 AI。',qz_paste_ph:'在此貼上 AI 的回覆（JSON）',qz_file:'…或選擇 .json 檔案',qz_check:'檢查題目',qz_topic_ph:'主題（例如：堆積排序）',qz_pick_t:'檢查：取消不好的題目；若 AI 答案有誤，請改選正確選項。',qz_start:'▶ 開始測驗',qz_after:'已儲存！測一下學會了多少：請在下方作答 🧠',qz_finish:'送出答案',qz_answer_all:'請先回答每一題。',qz_score:'你的分數：{k}/{n}（{p}%）。已存入你的日曆。',qz_shared:'{b} 可以看到這個分數（只有分數）。',qz_again:'🔁 再來一次',qz_you:'你的答案',qz_exp:'原因：',qz_err_json:'無法讀取為 JSON，請複製 AI 的完整回覆。',qz_e_none:'文字中找不到題目。',qz_err_q:'第 {i} 題：{m}',qz_e_fmt:'需要題目、4 個不同選項和 1 個正確答案。',qz_e_len:'太長了。',qz_max:'請選擇 1 到 10 題。',qz_big:'檔案太大。',qz_ok:'已讀取題目，請在下方檢查。',qz_count:'已選 {n} 題',l_del:'刪除我的房間',l_deleted:'房間已刪除。',
 t13:'小教練與日曆 🎯|讀完書後，小教練會根據你自己的筆記出題。在這裡儲存分數就能填滿日曆，夥伴只會看到分數。',
 ru6:'<b>小教練成績：</b>夥伴只會看到你的分數和是否完成目標，你的筆記與答案保持私密，也沒有公開排行榜。'}
 };
@@ -446,7 +445,7 @@ const AV=[
  {id:'TechCoder',f:'tech',g:'m',k:'av1'},{id:'SportyChill',f:'sporty',g:'m',k:'av2'},{id:'ClassicScholar',f:'scholar',g:'m',k:'av3'},
  {id:'BobaLover',f:'boba',g:'f',k:'av4'},{id:'CreativeDesign',f:'creative',g:'f',k:'av5'},{id:'FocusAchiever',f:'focus',g:'f',k:'av6'}];
 const img=(a,c)=>`<img class="${c||''}" alt="" src="images/avatar-${a.f}.png" onerror="this.onerror=null;this.src='https://api.dicebear.com/7.x/bottts/svg?seed=${a.id}'">`;
-let quizRef=null,quizData=null,qzKey='',qzDraft=null,qzTopic='',qzTeach=false,qzPick={},qzBusy=false;
+let qzDraft=null,qzTopic='',qzRun=null;
 let coachRef=null,pairRefs=[],pairData=null,pairDays={},calM=new Date(),calSel='';calM.setDate(1);
 let ses=null,sd=null,sref=null,chatRef=null,pending=null,rate=5,lastPh='',offset=0,online=0,studying=0,lobby=[],plans=[],view='home';
 const mySessionId=(()=>{let u=sessionStorage.getItem('uid');if(!u){u=Math.random().toString(36).slice(2,10);sessionStorage.setItem('uid',u)}return u})();
@@ -860,7 +859,7 @@ function finish(report){
  if(mn>=1){S.min+=mn;S.ses++;updateStreak();const h=new Date().getHours();if(h>=22||h<5)S.owl=1;toast(t('t_done'))}
  else toast(t('t_short'));
  save();
- const key=ses.key,role=ses.role,o=role=='host'?'guest':'host',other=sd&&sd['left_'+o],pairDone=!!(mn>=1&&sd&&brid);
+ const key=ses.key,role=ses.role,o=role=='host'?'guest':'host',other=sd&&sd['left_'+o],pairDone=mn>=1;
  if(mn>=1&&sd){S.hist.push({d:iso(),m:Math.round(mn),b:((role=='host'?sd.guestName:sd.hostName)||'')});S.hist=S.hist.slice(-400)}
  if(mn>=1&&sd&&brid){S.lastPair={key,role,pk:[rid(),brid].sort().join('__'),buddy:(role=='host'?sd.guestName:sd.hostName)||'',date:iso()};watchPair()}
  save();
@@ -912,27 +911,26 @@ function watchCoach(){
  },()=>{});
 }
 function watchPair(){
- pairRefs.forEach(r=>r.off());pairRefs=[];pairData=null;pairDays={};watchQuiz();
+ pairRefs.forEach(r=>r.off());pairRefs=[];pairData=null;pairDays={};
  const lp=S.lastPair;if(!db||!lp)return;
  const a=db.ref('pairs/'+lp.key),b=db.ref('pairstreak/'+lp.pk);pairRefs=[a,b];
  a.on('value',x=>{pairData=x.val();if(view=='coach')renderCoach()},()=>{});
  b.on('value',x=>{pairDays=x.val()||{};if(view=='coach')renderCoach()},()=>{});
 }
 
-/* ---------- PAIR QUIZ: each buddy sends up to 5 multiple-choice questions (made with their own AI), the other answers ---------- */
-const QZ_DAYS=2;
+/* ---------- SELF-CHECK QUIZ: your own AI writes questions from what YOU studied; you answer them; the score goes to your calendar and your buddy sees only the score ---------- */
 const QZ_PROMPT=[
- 'You are helping two study buddies quiz each other.',
+ 'You are helping me check that I really learned something.',
  'Read the study material I attach (lecture slides, notes or textbook pages).',
  'Write 5 multiple-choice questions that test understanding of its most important ideas (not trivia). Use the same language as the material.',
  'Rules: exactly 4 options per question, exactly one correct, options distinct and plausible, every question answerable from the material. Each question under 200 characters, each option under 100.',
- 'Also give "explain" (1-2 sentences on why the answer is right, under 200 characters), "teach" (a self-contained 1-2 sentence mini-lesson with the idea needed, under 300 characters, so a classmate who did NOT study this material can still follow) and "tag" (a 2-4 word topic).',
+ 'Also give "explain" (1-2 sentences on why the answer is right, under 200 characters) and "tag" (a 2-4 word topic).',
  'Reply with ONLY this JSON and nothing else:',
- '{"topic":"short title","questions":[{"q":"...","options":["...","...","...","..."],"answer":"A","explain":"...","teach":"...","tag":"..."}]}'
+ '{"topic":"short title","questions":[{"q":"...","options":["...","...","...","..."],"answer":"A","explain":"...","tag":"..."}]}'
 ].join('\n');
+const QZ_MAX=10;
 const qzArr=x=>Array.isArray(x)?x:(x&&typeof x=='object'?Object.values(x):[]);
 const qe=x=>esc(String(x==null?'':x));
-const qzOpen=()=>{const lp=S.lastPair;if(!lp)return false;const a=D(iso())-D(lp.date);return a>=0&&a<=QZ_DAYS};
 /* text from an AI -> {topic,qs} or {err,i,m}. Accepts code fences, a bare array, answer as A-D / 0-3 / option text. */
 function parseQuiz(text){
  const s=String(text||'').replace(/```(?:json)?/gi,'').trim();
@@ -942,7 +940,7 @@ function parseQuiz(text){
  const arr=Array.isArray(d)?d:(d&&Array.isArray(d.questions)?d.questions:null);
  if(!arr||!arr.length)return {err:'qz_e_none'};
  const qs=[];
- for(let k=0;k<Math.min(arr.length,12);k++){
+ for(let k=0;k<Math.min(arr.length,QZ_MAX);k++){
   const r=arr[k]||{},q=String(r.q??r.question??'').trim(),raw=r.options??r.o,o=Array.isArray(raw)?raw.map(x=>String(x).trim()):[];
   const bad=m=>({err:'qz_err_q',i:k+1,m});
   if(!q||o.length!=4||o.some(x=>!x)||new Set(o.map(x=>x.toLowerCase())).size!=4)return bad('qz_e_fmt');
@@ -956,17 +954,9 @@ function parseQuiz(text){
    else idx=o.findIndex(x=>x.toLowerCase()==z.toLowerCase());
   }
   if(idx<0||idx>3)return bad('qz_e_fmt');
-  qs.push({q,o,a:idx,e:String(r.explain??r.e??'').trim().slice(0,200),t:String(r.teach??r.t??'').trim().slice(0,300),g:String(r.tag??r.g??'').trim().slice(0,40)});
+  qs.push({q,o,a:idx,e:String(r.explain??r.e??'').trim().slice(0,200),g:String(r.tag??r.g??'').trim().slice(0,40)});
  }
  return {topic:String((d&&!Array.isArray(d)&&d.topic)||'').trim().slice(0,60),qs};
-}
-function watchQuiz(){
- if(quizRef)quizRef.off();quizRef=null;quizData=null;
- const lp=S.lastPair;
- if(qzKey!==(lp?lp.key:'')){qzKey=lp?lp.key:'';qzDraft=null;qzTopic='';qzTeach=false;qzPick={};const j=$('qz-json');if(j)j.value=''}
- if(!db||!lp)return;
- quizRef=db.ref('quiz/'+lp.key);
- quizRef.on('value',x=>{quizData=x.val();if(view=='coach')renderQuiz()},()=>{});
 }
 function qzCopyPrompt(){
  const ok=()=>toast(t('qz_prompt_copied'));
@@ -976,7 +966,7 @@ function qzCopyPrompt(){
 function qzParseInput(){
  const r=parseQuiz($('qz-json').value);
  if(r.err)return toast(t(r.err).replace('{i}',r.i).replace('{m}',r.m?t(r.m):''));
- qzDraft=r.qs.map((q,i)=>Object.assign({on:i<5},q));
+ qzDraft=r.qs.map(q=>Object.assign({on:true},q));
  qzTopic=r.topic||qzTopic;
  renderDraft();toast(t('qz_ok'));
 }
@@ -985,97 +975,58 @@ function qzFile(inp){
  if(f.size>2e5){inp.value='';return toast(t('qz_big'))}
  const fr=new FileReader();fr.onload=()=>{$('qz-json').value=String(fr.result);qzParseInput()};fr.readAsText(f);inp.value='';
 }
-function qzOn(i,v){if(qzDraft&&qzDraft[i]){qzDraft[i].on=v;const n=qzDraft.filter(q=>q.on).length;const c=$('qz-n');if(c)c.textContent=t('qz_count').replace('{n}',n)}}
+function qzOn(i,v){if(qzDraft&&qzDraft[i]){qzDraft[i].on=v;const c=$('qz-n');if(c)c.textContent=t('qz_count').replace('{n}',qzDraft.filter(q=>q.on).length)}}
 function qzAns(i,j){if(qzDraft&&qzDraft[i])qzDraft[i].a=j}
 function renderDraft(){
  const el=$('qz-prev');if(!el)return;
  if(!qzDraft){el.innerHTML='';return}
- const n=qzDraft.filter(q=>q.on).length;
  el.innerHTML=`<input id="qz-topic" class="inp" maxlength="60" placeholder="${esc(t('qz_topic_ph'))}" value="${esc(qzTopic)}" oninput="qzTopic=this.value">
-  <label class="flex items-center gap-2 text-sm"><input type="checkbox" ${qzTeach?'checked':''} onchange="qzTeach=this.checked"><span>${t('qz_teach')}</span></label>
-  <div class="text-xs text-gray-500">${t('qz_pick_t')} <b id="qz-n">${t('qz_count').replace('{n}',n)}</b></div>`+
+  <div class="text-xs text-gray-500">${t('qz_pick_t')} <b id="qz-n">${t('qz_count').replace('{n}',qzDraft.filter(q=>q.on).length)}</b></div>`+
   qzDraft.map((q,i)=>`<div class="rounded-xl bg-gray-50 dark:bg-dk p-3 space-y-1">
    <label class="flex items-start gap-2 font-semibold text-sm"><input type="checkbox" ${q.on?'checked':''} onchange="qzOn(${i},this.checked)"><span>${i+1}. ${qe(q.q)}</span></label>
    ${q.o.map((o,j)=>`<label class="flex items-center gap-2 text-sm pl-6"><input type="radio" name="qa${i}" ${q.a==j?'checked':''} onchange="qzAns(${i},${j})"><span>${'ABCD'[j]}. ${qe(o)}</span></label>`).join('')}
-   ${q.e?`<div class="text-xs text-gray-500 pl-6">${t('qz_exp')} ${qe(q.e)}</div>`:''}
-   ${q.t?`<div class="text-xs text-gray-500 pl-6">${t('qz_lesson')}: ${qe(q.t)}</div>`:''}
   </div>`).join('')+
-  `<button class="btn-p w-full" onclick="qzSend()">${t('qz_submit')}</button>`;
+  `<button class="btn-p w-full" onclick="qzStart()">${t('qz_start')}</button>`;
 }
-function qzSend(){
- const lp=S.lastPair;if(!db||!lp||!qzOpen()||!qzDraft)return;
- if(quizData&&quizData['r_'+lp.role])return;
+function qzStart(){
+ if(!qzDraft)return;
  const sel=qzDraft.filter(q=>q.on);
- if(sel.length<1||sel.length>5)return toast(t('qz_max'));
- if(qzTeach&&sel.some(q=>!q.t))return toast(t('qz_need_teach'));
- const qs=sel.map(q=>{const o={q:q.q,o:q.o,a:q.a};if(q.e)o.e=q.e;if(qzTeach&&q.t)o.t=q.t;if(q.g)o.g=q.g;return o});
- const rec={n:myName(),topic:(qzTopic.trim()||'—').slice(0,60),mode:qzTeach?'teach':'same',ts:Date.now(),qs};
- db.ref('quiz/'+lp.key+'/r_'+lp.role).transaction(cur=>cur?undefined:rec,(err,ok)=>{
-  if(err||!ok)return toast(t('qz_err'));
-  toast(t('qz_sent'));qzDraft=null;$('qz-json').value='';renderDraft();
- });
+ if(sel.length<1||sel.length>QZ_MAX)return toast(t('qz_max'));
+ qzRun={qs:sel.map(q=>({q:q.q,o:q.o,a:q.a,e:q.e,g:q.g})),topic:(qzTopic.trim()||'—').slice(0,60),pick:{},done:null};
+ qzDraft=null;$('qz-json').value='';renderDraft();renderQuiz();
 }
-function qzChoose(i,j){qzPick[i]=j;renderQuiz()}
+function qzChoose(i,j){if(qzRun&&!qzRun.done){qzRun.pick[i]=j;renderQuiz()}}
+function qzNew(){qzRun=null;renderQuiz()}
 const qzCorrect=(qs,picks)=>qs.reduce((k,q,i)=>k+(picks[i]===q.a?1:0),0);
-/* turn a finished quiz into a Coach calendar record (idempotent: one record per pair session) */
-function qzRecord(oq,ma){
- const lp=S.lastPair;if(!lp)return;
- const id='q_'+lp.key+'_'+lp.role;if(S.cr.some(r=>r.id==id))return;
- const qs=qzArr(oq.qs).slice(0,5),picks=qzArr(ma.picks),score=Math.round(100*qzCorrect(qs,picks)/Math.max(1,qs.length));
- const wrong=qs.filter((q,i)=>picks[i]!==q.a).map(q=>String(q.g||oq.topic||'').slice(0,40)).filter(Boolean);
- const rec={id,date:/^\d{4}-\d{2}-\d{2}$/.test(ma.date||'')?ma.date:iso(),subject:String(oq.topic||'—').slice(0,60),score,goal:score>=60,missed:[...new Set(wrong)].slice(0,20),via:'quiz',mode:oq.mode=='teach'?'teach':'same'};
+function qzFinish(){
+ const r=qzRun;if(!r||r.done)return;
+ if(r.qs.some((_,i)=>!Number.isInteger(r.pick[i])))return toast(t('qz_answer_all'));
+ const k=qzCorrect(r.qs,r.pick),n=r.qs.length,score=Math.round(100*k/n);
+ const wrong=r.qs.filter((q,i)=>r.pick[i]!==q.a).map(q=>String(q.g||r.topic||'').slice(0,40)).filter(Boolean);
+ const rec={id:'q_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),date:iso(),subject:r.topic,score,goal:score>=60,missed:[...new Set(wrong)].slice(0,20),via:'quiz'};
  S.cr.push(rec);save();
- if(db){db.ref('coach/'+rid()+'/'+id).set(rec).catch(()=>toast(t('c_offline')));shareToPair(rec)}
-}
-function qzSubmitAns(){
- const lp=S.lastPair;if(!db||!lp||qzBusy||!qzOpen())return;
- const oq=quizData&&quizData['r_'+(lp.role=='host'?'guest':'host')];if(!oq)return;
- const qs=qzArr(oq.qs).slice(0,5);
- if(!qs.length||qs.some((_,i)=>!Number.isInteger(qzPick[i])))return toast(t('qz_answer_all'));
- const picks=qs.map((_,i)=>qzPick[i]),score=Math.round(100*qzCorrect(qs,picks)/qs.length),date=iso();
- qzBusy=true;
- db.ref('quiz/'+lp.key+'/a_'+lp.role).transaction(cur=>cur?undefined:{picks,score,ts:Date.now(),date},(err,ok)=>{
-  qzBusy=false;if(err||!ok)return toast(t('qz_err'));
-  qzRecord(oq,{picks,date});qzPick={};renderCoach();
- });
+ if(db){db.ref('coach/'+rid()+'/'+rec.id).set(rec).catch(()=>toast(t('c_offline')));shareToPair(rec)}   // buddy sees only score + goal
+ r.done={k,n,score};calSel=rec.date;calM=new Date(rec.date+'T00:00:00');calM.setDate(1);
+ renderCoach();
 }
 function renderQuiz(){
- const info=$('qz-info');if(!info)return;
- const lp=S.lastPair,mk=$('qz-make'),tk=$('qz-take');
+ const mk=$('qz-make'),tk=$('qz-take');if(!mk)return;
  $('qz-prompt').value=QZ_PROMPT;
- if(!lp||!qzOpen()){mk.classList.add('hidden');tk.innerHTML='';info.innerHTML=`<p class="text-gray-400">${t('qz_none')}</p>`;return}
- const me=lp.role,ot=me=='host'?'guest':'host',b=qe(lp.buddy||t('c_buddy'));
- const mq=quizData&&quizData['r_'+me],oq=quizData&&quizData['r_'+ot],ma=quizData&&quizData['a_'+me],oa=quizData&&quizData['a_'+ot];
- const L=[];
- if(mq){
-  const mqs=qzArr(mq.qs).slice(0,5);
-  L.push(`<div>${t('qz_mine_sent').replace('{n}',mqs.length)}</div>`);
-  if(oa)L.push(`<div>${t('qz_buddy_got').replace('{b}',b).replace('{k}',qzCorrect(mqs,qzArr(oa.picks))).replace('{n}',mqs.length).replace('{p}',Math.round(+oa.score||0))}</div>`);
-  else L.push(`<div class="text-gray-400">${t('qz_buddy_wait').replace('{b}',b)}</div>`);
- }
- if(!oq)L.push(`<div class="text-gray-400">${t('qz_wait_q').replace('{b}',b)}</div>`);
- info.innerHTML=L.join('');
- mk.classList.toggle('hidden',!!mq);
- if(!mq)renderDraft();
- // answer the buddy's questions (or review them after answering)
- if(!oq){tk.innerHTML='';return}
- const qs=qzArr(oq.qs).slice(0,5),teach=oq.mode=='teach';
- if(ma)qzRecord(oq,ma);   // backfill the calendar record if the page was closed right after answering
- const picks=ma?qzArr(ma.picks):[];
- let h=`<h4 class="font-bold text-sm">${t('qz_take_t').replace('{b}',b)} <span class="text-[11px] px-2 py-0.5 rounded bg-nthu-500/20 text-nthu-500">${t('qz_mode_'+(teach?'teach':'same'))}</span></h4><div class="text-xs text-gray-400">${qe(oq.topic)}</div>`;
- qs.forEach((q,i)=>{
-  h+=`<div class="rounded-xl bg-gray-50 dark:bg-dk p-3 space-y-2">`;
-  if(teach&&q.t)h+=`<div class="text-xs p-2 rounded-lg bg-nthu-500/10">${t('qz_lesson')}: ${qe(q.t)}</div>`;
-  h+=`<div class="font-semibold text-sm">${i+1}. ${qe(q.q)}</div>`;
-  qzArr(q.o).forEach((o,j)=>{
-   if(!ma)h+=`<button class="btn-g w-full !text-left ${qzPick[i]===j?'ring-2 ring-nthu-500':''}" onclick="qzChoose(${i},${j})">${'ABCD'[j]}. ${qe(o)}</button>`;
-   else{const ok=j===q.a,mine=picks[i]===j;h+=`<div class="text-sm px-3 py-1 rounded-lg ${ok?'bg-green-500/15':mine?'bg-red-500/15':''}">${ok?'✅':mine?'❌':'▫️'} ${'ABCD'[j]}. ${qe(o)}${mine?` <span class="text-[10px] text-gray-400">(${t('qz_you')})</span>`:''}</div>`}
+ mk.classList.toggle('hidden',!!qzRun);
+ if(!qzRun){tk.innerHTML='';renderDraft();return}
+ const r=qzRun,d=r.done,lp=S.lastPair,shared=d&&lp&&D(iso())-D(lp.date)>=0&&D(iso())-D(lp.date)<=2;
+ let h=`<div class="text-xs text-gray-400">${qe(r.topic)}</div>`;
+ r.qs.forEach((q,i)=>{
+  h+=`<div class="rounded-xl bg-gray-50 dark:bg-dk p-3 space-y-2"><div class="font-semibold text-sm">${i+1}. ${qe(q.q)}</div>`;
+  q.o.forEach((o,j)=>{
+   if(!d)h+=`<button class="btn-g w-full !text-left ${r.pick[i]===j?'ring-2 ring-nthu-500':''}" onclick="qzChoose(${i},${j})">${'ABCD'[j]}. ${qe(o)}</button>`;
+   else{const ok=j===q.a,mine=r.pick[i]===j;h+=`<div class="text-sm px-3 py-1 rounded-lg ${ok?'bg-green-500/15':mine?'bg-red-500/15':''}">${ok?'✅':mine?'❌':'▫️'} ${'ABCD'[j]}. ${qe(o)}${mine?` <span class="text-[10px] text-gray-400">(${t('qz_you')})</span>`:''}</div>`}
   });
-  if(ma&&q.e)h+=`<div class="text-xs text-gray-500">${t('qz_exp')} ${qe(q.e)}</div>`;
+  if(d&&q.e)h+=`<div class="text-xs text-gray-500">${t('qz_exp')} ${qe(q.e)}</div>`;
   h+='</div>';
  });
- if(ma)h+=`<div class="font-bold text-sm text-green-500">${t('qz_score').replace('{k}',qzCorrect(qs,picks)).replace('{n}',qs.length).replace('{p}',Math.round(+ma.score||0))}</div>`;
- else h+=`<button class="btn-p w-full" onclick="qzSubmitAns()">${t('qz_finish')}</button>`;
+ if(d)h+=`<div class="font-bold text-sm text-green-500">${t('qz_score').replace('{k}',d.k).replace('{n}',d.n).replace('{p}',d.score)}</div>${shared?`<div class="text-xs text-gray-500">${t('qz_shared').replace('{b}',qe(lp.buddy||t('c_buddy')))}</div>`:''}<button class="btn-g w-full" onclick="qzNew()">${t('qz_again')}</button>`;
+ else h+=`<button class="btn-p w-full" onclick="qzFinish()">${t('qz_finish')}</button>`;
  tk.innerHTML=h;
 }
 function shareToPair(rec){
