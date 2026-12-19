@@ -515,7 +515,8 @@ const now=()=>Date.now()+offset;
 const rnd6=()=>String(Math.floor(100000+Math.random()*900000));
 if(db){
  db.ref('.info/serverTimeOffset').on('value',x=>offset=x.val()||0);
- db.ref('.info/connected').on('value',x=>{if(x.val()){const r=db.ref('presence/'+mySessionId);r.onDisconnect().remove();r.set(!!ses)}});
+ db.ref('.info/connected').on('value',x=>{if(x.val()){const r=db.ref('presence/'+mySessionId);r.onDisconnect().remove();r.set(!!ses);
+  if(ses&&ses.lr&&!ses.end){ses.lr.remove();ses.lr.onDisconnect().set(true)}}});   // after a network blip the server had set "left": clear it and arm it again
  db.ref('presence').on('value',x=>{online=x.numChildren();studying=0;x.forEach(c=>{if(c.val()===true)studying++});showLive()});
  db.ref('lobby').on('value',snap=>{lobby=[];snap.forEach(c=>{const d=c.val();if(!d||typeof d!='object'||!okKey(c.key))return;lobby.push({fbKey:c.key,uid:clean(d.uid,64),rid:clean(d.rid,64),ts:num(d.ts,0,4e12),quick:!!d.quick,rs:num(d.rs,0,5),rn:Math.round(num(d.rn,0,1e6)),me:d.uid===mySessionId,code:clean(d.code,12),n:clean(d.n,40),d:clean(d.d,60),m:d.m=='social'?'social':'strict',l:(d.l=='hs'||d.l=='nanda')?'hs':'main',a:avIdx(d.a),topic:clean(d.topic,80),plan:d.plan?clean(d.plan,64):null,pp:d.pp?clean(d.pp,64):null})});renderLobby()});
  db.ref('plans').on('value',snap=>{plans=[];snap.forEach(c=>{const d=c.val();if(!d||typeof d!='object'||!okKey(c.key)||!Number.isFinite(Number(d.at)))return;const pt=d.partner&&typeof d.partner=='object'?{rid:clean(d.partner.rid,64),n:clean(d.partner.n,40),a:avIdx(d.partner.a),ts:num(d.partner.ts,0,4e12)}:null;
@@ -752,7 +753,7 @@ function createRoom(mode,loc,topic,quick,plan){
  const code=rnd6(),r=db.ref('lobby').push(),key=r.key;
  r.onDisconnect().remove();db.ref('roomchat/'+key).onDisconnect().remove();
  r.set({uid:mySessionId,rid:rid(),rs:agg&&agg.n?+(agg.sum/agg.n).toFixed(1):null,rn:agg&&agg.n?agg.n:null,
-  code,n:myName(),d:'Library',m:mode,l:loc,a:S.av,topic,quick:!!quick,ts:Date.now(),plan:plan?plan.id:null,pp:plan&&plan.partner?plan.partner.rid:null});
+  code,n:myName(),d:'Library',m:mode,l:loc,a:S.av,topic,quick:!!quick,ts:now(),plan:plan?plan.id:null,pp:plan&&plan.partner?plan.partner.rid:null});
  if(plan){const pr=db.ref('plans/'+plan.id+'/room');pr.onDisconnect().remove();pr.set(key)}
  toast(t(quick?'quick_wait':'t_posted'));
  listenRoom(key);watchRoom(key);
@@ -769,7 +770,7 @@ function openSetup(){if(!inSes())openModal('m-setup')}
 let qm={m:'strict',l:'main'};
 function findMatch(){
  const m=$('su-mode').value,g=$('su-gender').value,l=$('su-loc').value,me=AV[S.av].g;
- const pool=lobby.filter(x=>!x.me&&!x.plan&&x.m==m&&x.l==l&&(g=='all'||(g=='same')==(AV[x.a].g==me)))
+ const pool=lobby.filter(x=>!x.me&&!x.plan&&(now()-(x.ts||0))<3*36e5&&x.m==m&&x.l==l&&(g=='all'||(g=='same')==(AV[x.a].g==me)))
   .sort((a,b)=>(a.ts||0)-(b.ts||0));
  closeModal('m-setup');
  if(pool.length)return openQR(pool[0],m,'guest');
