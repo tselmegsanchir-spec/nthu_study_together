@@ -78,7 +78,7 @@ html:not(.dark) .card{box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16
      <div class="text-xs font-bold" data-i="sk_fs"></div>
      <div class="flex gap-2"><button id="fs-m" class="btn-g !py-1.5 flex-1" onclick="setFs('m')">A</button><button id="fs-l" class="btn-g !py-1.5 flex-1 !text-lg" onclick="setFs('l')">A+</button></div>
     </div></div>
-   <button id="lg" onclick="toggleLang()" class="btn-g !px-3 text-xs"></button>
+   <button id="lg" onclick="toggleLang()" class="btn-g !px-3 text-xs whitespace-nowrap"></button>
    <button id="hd-av" onclick="show('profile')" class="w-9 h-9 rounded-full overflow-hidden border-2 border-nthu-500"></button>
   </div>
  </div>
@@ -114,10 +114,12 @@ html:not(.dark) .card{box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16
  </div>
  <div class="space-y-3">
   <h2 class="text-xl font-bold" data-i="how_t"></h2>
-  <div class="grid sm:grid-cols-3 gap-4">
-   <div class="card"><b data-i="h1t"></b><p class="text-sm text-gray-500 mt-1" data-i="h1d"></p></div>
-   <div class="card"><b data-i="h2t"></b><p class="text-sm text-gray-500 mt-1" data-i="h2d"></p></div>
-   <div class="card"><b data-i="h3t"></b><p class="text-sm text-gray-500 mt-1" data-i="h3d"></p></div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+   <div class="card !p-4 relative"><div class="flex items-center gap-2 mb-2"><span class="w-9 h-9 rounded-xl bg-nthu-500/15 text-nthu-600 dark:text-nthu-300 flex items-center justify-center shrink-0"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span class="text-xs font-bold text-nthu-500">1</span></div><b data-i="h1t"></b><p class="text-sm text-gray-500 dark:text-gray-400 mt-1" data-i="h1d"></p></div>
+   <div class="card !p-4 relative"><div class="flex items-center gap-2 mb-2"><span class="w-9 h-9 rounded-xl bg-nthu-500/15 text-nthu-600 dark:text-nthu-300 flex items-center justify-center shrink-0"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v0M14 21h7v-4"/></svg></span><span class="text-xs font-bold text-nthu-500">2</span></div><b data-i="h2t"></b><p class="text-sm text-gray-500 dark:text-gray-400 mt-1" data-i="h2d"></p></div>
+   <div class="card !p-4 relative"><div class="flex items-center gap-2 mb-2"><span class="w-9 h-9 rounded-xl bg-nthu-500/15 text-nthu-600 dark:text-nthu-300 flex items-center justify-center shrink-0"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><span class="text-xs font-bold text-nthu-500">3</span></div><b data-i="h3t"></b><p class="text-sm text-gray-500 dark:text-gray-400 mt-1" data-i="h3d"></p></div>
+   <div class="card !p-4 relative"><div class="flex items-center gap-2 mb-2"><span class="w-9 h-9 rounded-xl bg-nthu-500/15 text-nthu-600 dark:text-nthu-300 flex items-center justify-center shrink-0"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></span><span class="text-xs font-bold text-nthu-500">4</span></div><b data-i="h4t"></b><p class="text-sm text-gray-500 dark:text-gray-400 mt-1" data-i="h4d"></p></div>
+   <div class="card !p-4 relative"><div class="flex items-center gap-2 mb-2"><span class="w-9 h-9 rounded-xl bg-nthu-500/15 text-nthu-600 dark:text-nthu-300 flex items-center justify-center shrink-0"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="9" cy="15" r="1"/><circle cx="14" cy="15" r="1"/></svg></span><span class="text-xs font-bold text-nthu-500">5</span></div><b data-i="h5t"></b><p class="text-sm text-gray-500 dark:text-gray-400 mt-1" data-i="h5d"></p></div>
   </div>
  </div>
 </section>
@@ -358,7 +360,7 @@ live:'LIVE NTHU CAMPUS',live_n:'{s} studying now · {o} online',hero1:'Focus Tog
 hero_p:'Stop scrolling alone. Sit next to a study buddy, check in with a code, and focus for 50 minutes. Then take your break together.',
 b_quick:'⚡ Quick Match',b_lobby:'📋 Browse Study Lobby',
 s_streak:'Current streak',s_title:'Current title',s_rating:'Peer rating',s_freeze:'🧊 1 Streak Freeze per week',days:'days',hrs:'{h} hrs focused',s_badges:'🤫 Quiet · ⚡ Focused',
-how_t:'How it works',h1t:'Pick a mode',h1d:'Strict Study (50/10) or Study & Social (50/15), plus optional filters.',h2t:'Check in side by side',h2d:'Sit together and swap codes. The timer starts only after you enter your buddy’s code.',h3t:'Focus, then break',h3d:'50 quiet minutes, then rest or chat together.',
+how_t:'How it works',h1t:'Pick a mode',h1d:'Strict Study (50/10) or Study & Social (50/15), plus optional filters.',h2t:'Check in side by side',h2d:'Sit together and swap codes. The timer starts only after you enter your buddy’s code.',h3t:'Focus, then break',h3d:'50 quiet minutes, then rest or chat together.',h4t:'Check what you learned',h4d:'Your own AI writes questions from your notes. You take the quiz in the site.',h5t:'Watch your progress',h5d:'Your calendar shows study days and quiz scores. Missed topics come back to review.',
 l_title:'📋 Study Lobby',l_desc:'Find a study partner in the NTHU libraries',l_post:'➕ Post a session',
 f_mall:'All modes',f_gall:'Any gender',f_gsame:'Same gender',f_gopp:'Opposite gender',f_lall:'All libraries',
 m_strict:'Strict Study (50/10)',m_social:'Study & Social (50/15)',loc_main:'Main Library (總圖)',loc_hs:'HS Branch (人社分館)',lp_t:'Library right now',lp_moon:'Moonlight (night)',lp_src:'Source: NTHU Library · updates ~every 30 min',
@@ -417,7 +419,7 @@ live:'清華校園即時連線',live_n:'{s} 人正在讀書 · {o} 人在線',he
 hero_p:'別再一個人滑手機。找個讀書夥伴坐在一起，輸入代碼簽到，專注 50 分鐘，然後一起休息。',
 b_quick:'⚡ 快速配對',b_lobby:'📋 瀏覽讀書大廳',
 s_streak:'連續讀書天數',s_title:'目前稱號',s_rating:'同儕評分',s_freeze:'🧊 每週 1 次連續紀錄凍結卡',days:'天',hrs:'累積專注 {h} 小時',s_badges:'🤫 安靜 · ⚡ 專注',
-how_t:'使用方式',h1t:'選擇模式',h1d:'嚴格讀書 (50/10) 或 讀書＋社交 (50/15)，可加上篩選條件。',h2t:'並肩簽到',h2d:'坐在一起並交換代碼。輸入夥伴的代碼後才開始計時。',h3t:'專注，然後休息',h3d:'安靜專注 50 分鐘，之後一起休息或聊天。',
+how_t:'使用方式',h1t:'選擇模式',h1d:'嚴格讀書 (50/10) 或 讀書＋社交 (50/15)，可加上篩選條件。',h2t:'並肩簽到',h2d:'坐在一起並交換代碼。輸入夥伴的代碼後才開始計時。',h3t:'專注，然後休息',h3d:'安靜專注 50 分鐘，之後一起休息或聊天。',h4t:'檢查學到什麼',h4d:'用你自己的 AI 根據筆記出題，在網站裡作答。',h5t:'看見你的進步',h5d:'日曆顯示讀書天數和測驗分數，答錯的主題會回來複習。',
 l_title:'📋 讀書大廳',l_desc:'尋找清大圖書館的讀書夥伴',l_post:'➕ 發起揪團',
 f_mall:'所有模式',f_gall:'性別不限',f_gsame:'同性別',f_gopp:'異性別',f_lall:'所有圖書館',
 m_strict:'嚴格讀書 (50/10)',m_social:'讀書＋社交 (50/15)',loc_main:'總圖書館',loc_hs:'人社分館',lp_t:'圖書館現在人數',lp_moon:'夜讀區',lp_src:'資料來源：清大圖書館・約每 30 分鐘更新',
@@ -493,6 +495,7 @@ const AVD={
  creative:{bg:['#10b981','#a7f3d0'],skin:'#c98f66',shirt:'#be185d',hair:'<path d="M32 50Q28 26 50 26Q72 26 68 50Q66 38 50 36Q34 38 32 50Z" fill="#1f2937"/>',top:'<ellipse cx="54" cy="29" rx="20" ry="8" fill="#e11d48" transform="rotate(-8 54 29)"/><circle cx="62" cy="20" r="2.6" fill="#e11d48"/>',face:'',extra:'<circle cx="33" cy="54" r="2" fill="#fbbf24"/><circle cx="67" cy="54" r="2" fill="#fbbf24"/><circle cx="64" cy="78" r="4" fill="#fde047"/><circle cx="72" cy="82" r="3.4" fill="#38bdf8"/><circle cx="58" cy="84" r="3.2" fill="#a78bfa"/>'},
  focus:{bg:['#0ea5e9','#6366f1'],skin:'#e8b996',shirt:'#0f172a',hair:'<path d="M33 43Q33 24 50 24Q67 24 67 43Q60 34 50 35Q40 34 33 43Z" fill="#7c3f1d"/>',top:'<rect x="32" y="35" width="36" height="5" rx="2.5" fill="#fbbf24"/>',face:'',extra:'<path d="M50 72L52.2 77L57.5 77.4L53.5 80.8L54.8 86L50 83.2L45.2 86L46.5 80.8L42.5 77.4L47.8 77Z" fill="#fbbf24"/>'}};
 const avSvg=a=>{const d=AVD[a.f],u='g'+a.f;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${d.bg[0]}"/><stop offset="1" stop-color="${d.bg[1]}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${u})"/>${d.back||''}<path d="M16 100Q18 68 50 66Q82 68 84 100Z" fill="${d.shirt}"/><rect x="44" y="58" width="12" height="12" rx="4" fill="${d.skin}"/><ellipse cx="50" cy="46" rx="17" ry="19" fill="${d.skin}"/>${d.hair}<circle cx="43" cy="47" r="2" fill="#1f2937"/><circle cx="57" cy="47" r="2" fill="#1f2937"/>${d.face}<path d="M44 55Q50 61 56 55" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/><circle cx="38" cy="53" r="3" fill="#f87171" opacity=".25"/><circle cx="62" cy="53" r="3" fill="#f87171" opacity=".25"/>${d.top}${d.extra}</svg>`};
+const emptyBox=(k,kind)=>`<div class="col-span-full flex flex-col items-center text-center gap-2 py-6 text-gray-500 dark:text-gray-400"><svg viewBox="0 0 64 64" class="w-14 h-14 text-nthu-500" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${kind=='plan'?'<rect x="10" y="14" width="44" height="40" rx="6"/><path d="M10 26h44M22 8v10M42 8v10"/><circle cx="24" cy="38" r="2.5"/><circle cx="40" cy="38" r="2.5"/>':'<circle cx="22" cy="24" r="8"/><circle cx="42" cy="24" r="8"/><path d="M8 52c2-10 8-14 14-14s12 4 14 14M28 52c2-10 8-14 14-14s12 4 14 14"/>'}</svg><p class="text-sm">${t(k)}</p></div>`;
 const img=(a,c)=>`<span class="block ${c||''}" role="img" aria-label="${a.id}">${avSvg(a)}</span>`;
 let qzDraft=null,qzTopic='',qzRun=null,libData=null,asLast=0,asOpened=false;
 let coachRef=null,pairRefs=[],pairData=null,pairDays={},calM=new Date(),calSel='';calM.setDate(1);
@@ -588,7 +591,7 @@ const fresh=x=>x.me||(now()-(x.ts||0))<3*36e5;   // rooms older than 3 hours are
   <div class="text-xs">📌 ${t('m_'+x.m)}</div>
   <div class="text-xs text-gray-400">📖 ${esc(x.topic)}</div>
   ${x.me?`<button class="btn-p !bg-nthu-600 w-full" onclick="join('${x.fbKey}')">📲 ${t('qr_t')}</button><button class="btn-g w-full !text-red-500" onclick="deleteRoom('${x.fbKey}')">🗑 ${t('l_del')}</button>`:`<button class="btn-p w-full" onclick="join('${x.fbKey}')">🤝 ${t('l_join')}</button>`}
- </div>`).join(''):`<p class="text-sm text-gray-400 col-span-full">${t('l_empty')}</p>`;
+ </div>`).join(''):emptyBox('l_empty','people');
 }
 function deleteRoom(key){
  if(!db)return;
@@ -681,7 +684,7 @@ function renderPlans(){
   <div class="text-xs">📌 ${t('m_'+p.m)}</div>
   <div class="text-xs text-gray-400">📖 ${esc(p.topic||'—')}</div>
   <div class="text-xs">${p.partner?t('pl_with').replace('{n}',esc(mine?p.partner.n||'':p.n||'')):t('pl_wait')}</div>
-  ${act}</div>`}).join(''):`<p class="text-sm text-gray-400 col-span-full">${t('pl_empty')}</p>`;
+  ${act}</div>`}).join(''):emptyBox('pl_empty','plan');
 }
 /* reminder + cleanup, checked on every plans update and every 30 s */
 function checkPlans(){
