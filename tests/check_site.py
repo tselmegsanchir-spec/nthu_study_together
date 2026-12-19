@@ -303,6 +303,9 @@ with sync_playwright() as p:
     pg.fill("#as-in", "keep me"); pg.press("#as-in", "Enter")
     if pg.input_value("#as-in") != "keep me": fail("guide input must keep the text when the question is rate limited")
     pg.evaluate("asLast=0"); pg.evaluate("$('as-panel').classList.add('hidden')")
+    pg.evaluate("plansErr=true;renderPlans()")
+    if pg.evaluate("t('pl_err')") not in pg.inner_text("#plans"): fail("plans listener error should show a friendly message")
+    pg.evaluate("plansErr=false;renderPlans()")
     # --- design: skins, text size, local avatars ---
     pg.evaluate("show('profile')")
     if pg.evaluate("document.querySelectorAll('#avs svg').length") != 6: fail("6 local SVG avatars expected in the profile")
