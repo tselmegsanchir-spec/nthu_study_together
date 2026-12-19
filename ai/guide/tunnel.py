@@ -14,21 +14,32 @@ def ensure_cloudflared(path="/tmp/cloudflared"):
         os.chmod(path, 0o755)
     return path
 
-def start_tunnel(port, timeout=40, binary=None):
-    """Start cloudflared and return (process, https_url). Raises RuntimeError when no URL appears in time."""
-    binary = binary or ensure_cloudflared()
-    p = subprocess.Popen([binary, "tunnel", "--url", f"http://127.0.0.1:{port}", "--no-autoupdate"],
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    t0, seen = time.time(), ""
+def start_tunnel(port, timeout=40, binary=None, cmd=None):
+    """Start cloudflared and return (process, https_url). Raises RuntimeError when no URL appears in time.
+    A reader thread keeps draining the output for the whole life of the process (an unread pipe would eventually
+    block cloudflared) and the timeout is real even when the process prints nothing."""
+    import threading, queue
+    if cmd is None:
+        binary = binary or ensure_cloudflared()
+        cmd = [binary, "tunnel", "--url", f"http://127.0.0.1:{port}", "--no-autoupdate"]
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    q, seen = queue.Queue(), []
+    def pump():
+        for line in p.stdout:
+            q.put(line)
+        q.put(None)
+    threading.Thread(target=pump, daemon=True).start()
+    t0 = time.time()
     while time.time() - t0 < timeout:
-        line = p.stdout.readline()
-        if not line:
-            if p.poll() is not None:
-                break
+        try:
+            line = q.get(timeout=0.5)
+        except queue.Empty:
             continue
-        seen += line
+        if line is None:
+            break
+        seen.append(line)
         u = parse_tunnel_url(line)
         if u:
             return p, u
     p.terminate()
-    raise RuntimeError("no tunnel URL. Last output:\n" + seen[-500:])
+    raise RuntimeError("no tunnel URL. Last output:\n" + "".join(seen)[-500:])

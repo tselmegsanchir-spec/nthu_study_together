@@ -144,6 +144,26 @@ class Tunnel(unittest.TestCase):
         self.assertIsNone(parse_tunnel_url("https://evil.com/trycloudflare.com"))
         self.assertIsNone(parse_tunnel_url(None))
 
+class TunnelProcess(unittest.TestCase):
+    def test_url_found_and_output_keeps_draining(self):
+        from guide.tunnel import start_tunnel
+        script = "import sys;print('start');print('x https://abc-def.trycloudflare.com y');sys.stdout.flush();[print('log'*50) for _ in range(5000)]"
+        p, u = start_tunnel(0, timeout=10, cmd=[sys.executable, "-c", script])
+        self.assertEqual(u, "https://abc-def.trycloudflare.com")
+        p.wait(timeout=10)                      # would hang if nobody drained the pipe
+        self.assertEqual(p.returncode, 0)
+    def test_timeout_is_real_when_silent(self):
+        import time
+        from guide.tunnel import start_tunnel
+        t0 = time.time()
+        with self.assertRaises(RuntimeError):
+            start_tunnel(0, timeout=2, cmd=[sys.executable, "-c", "import time;time.sleep(30)"])
+        self.assertLess(time.time() - t0, 6)
+    def test_no_url_then_exit(self):
+        from guide.tunnel import start_tunnel
+        with self.assertRaises(RuntimeError):
+            start_tunnel(0, timeout=5, cmd=[sys.executable, "-c", "print('nothing useful')"])
+
 class Limit(unittest.TestCase):
     def test_window(self):
         l = Limits(per_ip=2, window=10, total=100)
