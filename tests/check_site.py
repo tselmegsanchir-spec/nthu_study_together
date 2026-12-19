@@ -138,7 +138,8 @@ with sync_playwright() as p:
     pg.fill("#qz-json", "garbage"); pg.click("text=Check questions")
     if pg.locator("#qz-prev input[type=radio]").count(): fail("garbage should not create a draft")
     pg.fill("#qz-json", GOOD); pg.click("text=Check questions"); pg.wait_for_timeout(100)
-    if pg.locator("#qz-prev input[type=radio]").count() != 12: fail("draft should show 3 questions x 4 options")
+    if pg.locator("#qz-prev input[type=radio]").count() or pg.locator("#qz-prev select").count() != 3: fail("draft must not mark the answers (key only inside the closed details)")
+    if pg.evaluate("document.querySelector('#qz-prev details').open"): fail("answer key must be collapsed")
     pg.evaluate("qzOn(2,false)")                       # drop the third question
     pg.evaluate("qzAns(1,2)")                          # I disagree with the AI key: O(n^2) is "correct" (wrong on purpose to test editing)
     pg.evaluate("qzAns(1,1)")                          # back to the right key
@@ -155,7 +156,13 @@ with sync_playwright() as p:
     if set(pg.evaluate("Object.keys(__store.pairs.roomQ.r_host)")) != {"score","goal","date","ts"}: fail("more than the score was shared")
     if "quiz" in pg.evaluate("Object.keys(__store)"): fail("questions must not be uploaded")
     tk = pg.inner_text("#qz-take")
-    if "Max-heap keeps" not in tk or "1/2 (50%)" not in tk or "✅" not in tk or "❌" not in tk or "Bob can see" not in tk: fail("review view: " + tk[:250])
+    if "AI key is wrong" not in tk: fail("fix button missing")
+    pg.evaluate("qzFix(1)"); pg.wait_for_timeout(100)
+    if pg.evaluate("S.cr.find(r=>r.via=='quiz').score") != 100 or pg.evaluate("__store.pairs.roomQ.r_host.score") != 100 or pg.evaluate("S.cr.find(r=>r.via=='quiz').missed.length") != 0: fail("fixing the key did not update score/buddy score")
+    pg.evaluate("qzFix(0)")           # question 0 was answered right: nothing changes
+    if pg.evaluate("S.cr.find(r=>r.via=='quiz').score") != 100: fail("fix on a right answer changed the score")
+    tk = pg.inner_text("#qz-take")
+    if "Max-heap keeps" not in tk or "2/2 (100%)" not in tk or "✅" not in tk or "❌" in tk or "Bob can see" not in tk: fail("review view: " + tk[:250])
     pg.evaluate("qzFinish()"); pg.evaluate("renderCoach()")
     if pg.evaluate("S.cr.filter(r=>r.via=='quiz').length") != 1: fail("quiz record duplicated")
     if "Heap sort" not in pg.inner_text("#cal-day"): fail("quiz result missing on the calendar day")
