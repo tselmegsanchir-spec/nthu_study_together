@@ -200,7 +200,7 @@ html:not(.dark) .card{box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16
   </div>
   <div id="qz-take" class="space-y-3"></div>
  </div>
- <div class="card space-y-3">
+ <div class="card space-y-3 md:max-w-xl md:mx-auto md:w-full">
   <div class="flex items-center justify-between"><button class="btn-g !px-3" onclick="calMove(-1)" aria-label="prev">‹</button><b id="cal-title"></b><button class="btn-g !px-3" onclick="calMove(1)" aria-label="next">›</button></div>
   <div id="cal-wd" class="grid grid-cols-7 gap-1 text-center text-[11px] text-gray-400"></div>
   <div id="cal" class="grid grid-cols-7 gap-1"></div>
@@ -1158,7 +1158,7 @@ function renderCoach(){
  for(let d=1;d<=dim;d++){
   const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,mins=S.hist.filter(x=>x.d==ds),rs=S.cr.filter(x=>x.date==ds);
   const dots=(mins.length?'🟣':'')+(rs.length?scoreCls(rs.reduce((a,r)=>a+r.score,0)/rs.length):'');
-  h+=`<button onclick="calPick('${ds}')" class="aspect-square rounded-xl text-sm flex flex-col items-center justify-center bg-gray-100 dark:bg-line ${ds==calSel?'ring-2 ring-nthu-500':''} ${ds==today?'font-bold text-nthu-500':''}"><span>${d}</span><span class="text-[9px] h-3 leading-3">${dots}</span></button>`;
+  h+=`<button onclick="calPick('${ds}')" class="aspect-square rounded-xl text-sm flex flex-col items-center justify-center bg-gray-100 dark:bg-line ${ds==calSel?'ring-2 ring-nthu-500':''} ${ds==today?'font-bold text-nthu-500':''}"><span>${d}</span><span class="text-[10px] h-4 leading-4">${dots}</span></button>`;
  }
  $('cal').innerHTML=h;
  // day details
