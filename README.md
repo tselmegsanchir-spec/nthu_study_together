@@ -30,5 +30,9 @@ A small assistant that answers "what can this site do / how do I do X" in Englis
 - **Measured (offline):** the built-in matcher was tuned on 128 author-written questions (100%) and scored about 81% correct on 32 never-tuned questions; most misses end in the safe "I am not sure" answer. The Colab retriever put the right entry in its top 8 for 26 of 27 never-tuned in-scope questions. The real LLM, Colab, the tunnel and browser CORS from github.io were NOT testable in the build sandbox; see the checklist.
 - Tests: `python3 tests/check_site.py` (site) and `cd ai && python3 -m unittest discover -s tests -t .` (guide server: fallbacks, rate limit, CORS, size limit).
 
+## Design (v2)
+Six color themes and a text-size switch (🎨 in the header; stored on the device), avatars and logo drawn as inline SVG (no image files, no external service), friendlier empty states, a 5-step "How it works", a score banner after the quiz, and readability fixes (contrast of small grey text, tap-target size, compact phone header). Known-good snapshot before this redesign: git tag `stable-before-design-2026-12-20`.
+The site loads Tailwind from its CDN at runtime, so the page needs internet access to look right.
+
 ## Known limits
 Rules are open for a class demo; scores can be faked and the 6-digit code is readable in the database. Quiz scores are typed in or pasted by the student, because the AI part runs in Colab and is not connected to the website yet (a public page cannot hold the Groq key).
