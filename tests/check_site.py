@@ -155,6 +155,7 @@ with sync_playwright() as p:
     if pg.evaluate("__store.pairs.roomQ.r_host.score") != 50: fail("quiz score not shared to the buddy view")
     if set(pg.evaluate("Object.keys(__store.pairs.roomQ.r_host)")) != {"score","goal","date","ts"}: fail("more than the score was shared")
     if "quiz" in pg.evaluate("Object.keys(__store)"): fail("questions must not be uploaded")
+    if pg.inner_text("#qz-banner").split()[0] != "50%": fail("score banner missing or wrong")
     tk = pg.inner_text("#qz-take")
     if "AI key is wrong" not in tk: fail("fix button missing")
     pg.evaluate("qzFix(1)"); pg.wait_for_timeout(100)

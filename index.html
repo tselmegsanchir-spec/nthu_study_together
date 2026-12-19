@@ -1071,6 +1071,7 @@ function qzFinish(){
  if(db){db.ref('coach/'+rid()+'/'+rec.id).set(rec).catch(()=>toast(t('c_offline')));shareToPair(rec)}   // buddy sees only score + goal
  r.recId=rec.id;r.done={k,n,score};calSel=rec.date;calM=new Date(rec.date+'T00:00:00');calM.setDate(1);
  renderCoach();
+ try{const b=$('qz-banner');b&&b.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
 }
 /* the AI's key can be wrong: after the quiz the student can mark a question "my answer was right"; score, calendar and buddy score are updated */
 function qzFix(i){
@@ -1086,7 +1087,10 @@ function renderQuiz(){
  mk.classList.toggle('hidden',!!qzRun);
  if(!qzRun){tk.innerHTML='';renderDraft();return}
  const r=qzRun,d=r.done,lp=S.lastPair,shared=d&&lp&&D(iso())-D(lp.date)>=0&&D(iso())-D(lp.date)<=2;
- let h=`<div class="text-xs text-gray-400">${qe(r.topic)}</div>`;
+ let h='';
+ if(d){const c=d.score>=70?'bg-green-500/15 text-green-600 dark:text-green-400':d.score>=40?'bg-yellow-500/15 text-yellow-600 dark:text-yellow-400':'bg-red-500/15 text-red-600 dark:text-red-400';
+  h+=`<div id="qz-banner" class="rounded-2xl p-4 text-center ${c}"><div class="text-4xl font-extrabold">${d.score}%</div><div class="text-sm font-semibold">${d.k} / ${d.n}</div></div>`}
+ h+=`<div class="text-xs text-gray-400">${qe(r.topic)}</div>`;
  r.qs.forEach((q,i)=>{
   h+=`<div class="rounded-xl bg-gray-50 dark:bg-dk p-3 space-y-2"><div class="font-semibold text-sm">${i+1}. ${qe(q.q)}</div>`;
   q.o.forEach((o,j)=>{
