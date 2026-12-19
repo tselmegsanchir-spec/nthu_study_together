@@ -49,7 +49,7 @@ with sync_playwright() as p:
     pg.fill("#c-score", "150"); pg.click("text=Save result")
     if pg.evaluate("S.cr.length") != 1: fail("score 150 should be rejected")
     # import JSON in the format the Python prototype prints
-    pg.evaluate("document.querySelector('#v-coach details').open=true")
+    pg.evaluate("document.getElementById('c-json').parentNode.open=true")
     pg.fill("#c-json", json.dumps({"saved_record (goes to Firebase)": {"date": day, "subject": "COMP", "score": 55, "goal_completed": False, "missed": ["cache"]}, "review_next_time": []}))
     pg.click("text=Fill the form from JSON")
     if pg.input_value("#c-score") != "55" or pg.input_value("#c-sub") != "COMP": fail("JSON import did not fill the form")
@@ -124,6 +124,63 @@ with sync_playwright() as p:
     if "HIDDENPLAN" in t or "FORME" not in t: fail("plan rooms in lobby: " + t[:150])
     pg.evaluate("cancelPlan('p_mine')"); pg.wait_for_timeout(100)
     if pg.evaluate("!!__store.plans.p_mine"): fail("cancel plan failed")
+    # ---- Pair Quiz ----
+    GOOD = json.dumps({"topic":"Heaps","questions":[
+        {"q":"Root of a max-heap?","options":["Smallest","Largest","Median","Random"],"answer":"B","explain":"Max-heap keeps the largest on top.","teach":"A heap is a tree where each parent beats its children.","tag":"heap"},
+        {"q":"Heapify cost?","options":["O(1)","O(log n)","O(n^2)","O(n!)"],"answer":1,"explain":"One path down."},
+        {"q":"Insert cost?","options":["O(log n)","O(n)","O(1)","O(n log n)"],"answer":"O(log n)"}]})
+    pq = pg.evaluate("(t)=>[parseQuiz('```json\\n'+t+'\\n```'),parseQuiz('Sure! here:\\n'+t+' hope it helps'),parseQuiz('nope'),parseQuiz('{\"questions\":[]}'),parseQuiz('[{\"q\":\"x\",\"options\":[\"a\",\"a\",\"b\",\"c\"],\"answer\":\"A\"}]'),parseQuiz('[{\"q\":\"x\",\"options\":[\"a\",\"b\",\"c\",\"d\"],\"answer\":4}]'),parseQuiz('[{\"q\":\"x\",\"options\":[\"a\",\"b\",\"c\",\"d\"],\"answer\":\"c)\"}]')]", GOOD)
+    if [x.get("qs") and [q["a"] for q in x["qs"]] for x in pq[:2]] != [[1,1,0],[1,1,0]]: fail(f"parseQuiz answers {pq[:2]}")
+    if pq[2].get("err") != "qz_err_json" or pq[3].get("err") != "qz_e_none" or pq[4].get("m") != "qz_e_fmt" or pq[5].get("m") != "qz_e_fmt": fail(f"parseQuiz errors {pq[2:6]}")
+    if pq[6]["qs"][0]["a"] != 2: fail("answer 'c)' not parsed")
+    pg.evaluate("""()=>{S.lastPair={key:'roomQ',role:'host',pk:'a__b',buddy:'Bob',date:iso()};watchPair();show('coach')}""")
+    pg.wait_for_timeout(100)
+    if pg.is_hidden("#qz-make"): fail("quiz make section should be visible with a recent pair")
+    if "Waiting for Bob to send questions" not in pg.inner_text("#qz-info"): fail("waiting-for-buddy text: " + pg.inner_text("#qz-info"))
+    pg.fill("#qz-json", GOOD); pg.click("text=Check questions"); pg.wait_for_timeout(100)
+    if pg.locator("#qz-prev input[type=radio]").count() != 12: fail("draft should show 3 questions x 4 options")
+    pg.evaluate("qzOn(2,false)")      # drop the third question
+    pg.fill("#qz-topic", "Heap sort")
+    pg.evaluate("qzTeach=true")
+    pg.click("text=Send to my buddy"); pg.wait_for_timeout(100)
+    if pg.evaluate("!!__store.quiz&&!!__store.quiz.roomQ&&!!__store.quiz.roomQ.r_host"): fail("teach mode must be refused when a question has no mini-lesson")
+    pg.evaluate("qzTeach=false"); pg.evaluate("qzSend()"); pg.wait_for_timeout(150)
+    rec = pg.evaluate("__store.quiz.roomQ.r_host")
+    if len(rec["qs"]) != 2 or rec["mode"] != "same" or rec["topic"] != "Heap sort" or rec["qs"][0]["a"] != 1 or "t" in rec["qs"][0]: fail(f"stored quiz {rec}")
+    if "You sent 2 questions" not in pg.inner_text("#qz-info") or not pg.is_hidden("#qz-make"): fail("after sending: " + pg.inner_text("#qz-info"))
+    pg.evaluate("qzSend()")           # cannot overwrite sent questions
+    if len(pg.evaluate("__store.quiz.roomQ.r_host.qs")) != 2: fail("sent questions were overwritten")
+    # buddy sends 3 questions (teach mode); I answer with 2 right, 1 wrong
+    pg.evaluate("""()=>db.ref('quiz/roomQ/r_guest').set({n:'Bob',topic:'Organic chem',mode:'teach',ts:Date.now(),qs:[
+      {q:'Q-one?',o:['a','b','c','d'],a:0,t:'LESSON-ONE',e:'because one',g:'alkanes'},{q:'Q-two?',o:['a','b','c','d'],a:1,t:'LESSON-TWO'},{q:'Q-three?',o:['a','b','c','d'],a:2,t:'LESSON-THREE',g:'esters'}]})""")
+    pg.wait_for_timeout(100)
+    tk = pg.inner_text("#qz-take")
+    if "Q-one?" not in tk or "LESSON-ONE" not in tk or "Answer" not in tk: fail("test view: " + tk[:150])
+    if "because one" in tk: fail("explanation shown before answering")
+    pg.evaluate("qzChoose(0,0);qzChoose(1,1)"); pg.evaluate("qzSubmitAns()")
+    if pg.evaluate("!!(__store.quiz.roomQ.a_host)"): fail("submitted with an unanswered question")
+    pg.evaluate("qzChoose(2,3)"); pg.evaluate("qzSubmitAns()"); pg.wait_for_timeout(200)
+    ans = pg.evaluate("__store.quiz.roomQ.a_host")
+    if ans["score"] != 67 or ans["picks"] != [0,1,3]: fail(f"answers {ans}")
+    cr = pg.evaluate("S.cr.filter(r=>r.via=='quiz')")
+    if len(cr) != 1 or cr[0]["score"] != 67 or cr[0]["subject"] != "Organic chem" or cr[0]["mode"] != "teach" or cr[0]["missed"] != ["esters"] or cr[0]["goal"] is not True: fail(f"coach record {cr}")
+    if pg.evaluate("__store.pairs.roomQ.r_host.score") != 67: fail("quiz score not shared to the pair view")
+    if pg.evaluate("Object.keys(__store.coach[rid()]).includes('q_roomQ_host')") is not True: fail("quiz record not uploaded to coach")
+    pg.evaluate("renderCoach();renderCoach()")
+    if pg.evaluate("S.cr.filter(r=>r.via=='quiz').length") != 1: fail("quiz record duplicated")
+    tk = pg.inner_text("#qz-take")
+    if "because one" not in tk or "2/3 (67%)" not in tk or "✅" not in tk or "❌" not in tk: fail("review view: " + tk[:200])
+    # buddy answers mine: 1 of 2
+    pg.evaluate("""()=>db.ref('quiz/roomQ/a_guest').set({picks:[1,3],score:50,ts:Date.now(),date:iso()})""")
+    pg.wait_for_timeout(100)
+    if "1/2 (50%)" not in pg.inner_text("#qz-info"): fail("buddy result missing: " + pg.inner_text("#qz-info"))
+    # window closes after 2 days; hostile data must not break the page
+    pg.evaluate("""()=>{S.lastPair.date=iso(new Date(Date.now()-3*864e5));renderQuiz()}""")
+    if "2 days" not in pg.inner_text("#qz-info") or not pg.is_hidden("#qz-make"): fail("quiz should close after 2 days")
+    pg.evaluate("""()=>{S.lastPair={key:'roomH',role:'host',pk:'a__b',buddy:'<img src=x onerror=alert(1)>',date:iso()};watchPair();db.ref('quiz/roomH/r_guest').set({n:'x',topic:'<b>T</b>',mode:'same',ts:1,qs:[{q:'<script>1</script>',o:'bad',a:'x'}]})}""")
+    pg.wait_for_timeout(100)
+    if pg.locator("#qz-take script, #qz-info img").count(): fail("quiz text was not escaped")
+    pg.evaluate("S.lastPair=null;watchPair();renderCoach()")
     # lobby: stale rooms hidden, own room can be deleted
     pg.evaluate("""()=>{const n=Date.now();lobby=[{fbKey:'f1',uid:'x',ts:n-4*36e5,n:'OLD',d:'Library',m:'strict',l:'main',a:0,topic:'t'},
       {fbKey:'f2',uid:'y',ts:n-36e5,n:'NEW',d:'Library',m:'strict',l:'main',a:0,topic:'t'},{fbKey:'f3',uid:mySessionId,me:true,ts:n-5*36e5,n:'ME',d:'Library',m:'strict',l:'main',a:0,topic:'t'}];renderLobby()}""")

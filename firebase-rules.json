@@ -29,6 +29,15 @@
         ".validate": "newData.hasChildren(['rid','at','m','l','topic']) && newData.child('at').isNumber() && (newData.child('m').val() == 'strict' || newData.child('m').val() == 'social') && (newData.child('l').val() == 'main' || newData.child('l').val() == 'hs') && newData.child('topic').val().length <= 60"
       }
     },
+    "quiz": {
+      "$key": {
+        ".read": true,
+        "$r": {
+          ".write": true,
+          ".validate": "$r.matches(/^[ra]_(host|guest)$/) && (($r.beginsWith('r_') && newData.hasChildren(['n','topic','mode','ts','qs']) && (newData.child('mode').val() == 'same' || newData.child('mode').val() == 'teach')) || ($r.beginsWith('a_') && newData.hasChildren(['picks','score','ts']) && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 100))"
+        }
+      }
+    },
     "pairstreak": { "$pk": { ".read": true, ".write": true } }
   }
 }
