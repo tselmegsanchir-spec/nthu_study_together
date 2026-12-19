@@ -54,7 +54,7 @@ html:not(.dark) .card{box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16
 </head>
 <body class="bg-gray-50 dark:bg-dk text-gray-900 dark:text-gray-100 min-h-screen flex flex-col">
 
-<header class="sticky top-0 z-40 bg-white/80 dark:bg-card/80 backdrop-blur border-b border-gray-200 dark:border-line px-4 py-3">
+<header class="md:sticky top-0 z-40 bg-white/80 dark:bg-card/80 backdrop-blur border-b border-gray-200 dark:border-line px-4 py-3">
  <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
   <div class="flex items-center gap-2 cursor-pointer" onclick="show('home')">
    <div id="logo" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-nthu-700 to-nthu-500 flex items-center justify-center overflow-hidden"><svg viewBox="0 0 40 40" class="w-7 h-7" aria-hidden="true"><path d="M5 12Q13 9 20 13Q27 9 35 12V30Q27 27 20 31Q13 27 5 30Z" fill="#fff"/><path d="M20 13V31" stroke="#8A2BE2" stroke-width="1.6" opacity=".5"/><circle cx="13.5" cy="20" r="2.6" fill="#7B1FA2"/><circle cx="26.5" cy="20" r="2.6" fill="#7B1FA2"/><path d="M9.5 27Q13.5 22.5 17.5 27ZM22.5 27Q26.5 22.5 30.5 27Z" fill="#7B1FA2"/></svg></div>
@@ -69,7 +69,7 @@ html:not(.dark) .card{box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16
   </nav>
   <div class="flex items-center gap-2">
    <button id="help-btn" onclick="startTour()" aria-label="Help" class="btn-g !px-3">❓</button>
-   <button id="auth-btn" onclick="authClick()" class="btn-g !px-3 text-xs"></button>
+   <button id="auth-btn" onclick="authClick()" class="btn-g !px-3 text-xs whitespace-nowrap"></button>
    <button id="th" onclick="toggleTheme()" class="btn-g !px-3"></button>
    <div class="relative"><button id="sk-btn" onclick="toggleSkin(event)" aria-label="Colors" aria-expanded="false" class="btn-g !px-3">🎨</button>
     <div id="sk-pop" class="hidden card !p-3 w-64 space-y-3 shadow-xl">
@@ -527,7 +527,7 @@ if(auth)auth.onAuthStateChanged(u=>{
  user=u;renderAuth();watchAgg();
 });else watchAgg();
 function renderAuth(){
- $('auth-btn').textContent=user?t('signout'):t('signin');
+ {const L=user?t('signout'):t('signin');$('auth-btn').innerHTML='<span aria-hidden="true">'+(user?'↪':'🔑')+'</span><span class="hidden sm:inline ml-1"></span>';$('auth-btn').lastChild.textContent=L;$('auth-btn').setAttribute('aria-label',L)}
  $('p-name').textContent=user?user.displayName:t('p_name');
  $('p-mail').textContent=user?user.email:t('guest_note');
 }
