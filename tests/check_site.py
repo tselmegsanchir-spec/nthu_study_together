@@ -326,6 +326,12 @@ with sync_playwright() as p:
     pg.evaluate("S.skin='ocean';save();location.reload()"); pg.wait_for_timeout(300)
     if pg.evaluate("document.documentElement.dataset.skin") != "ocean": fail("skin should survive reload")
     pg.evaluate("setSkin('violet')")
+    # remote guide: source "none" -> null (local guide answers); "guide" keeps no AI badge
+    r = pg.evaluate("""async()=>{const o=[];const real=window.fetch;
+      for(const src of ['none','guide','ai']){AS_URL='http://x';window.fetch=async()=>({ok:true,json:async()=>({answer:'Hi there',go:'quiz',source:src})});
+        const v=await asRemote('q','en');o.push(v?v.source:null)}
+      window.fetch=real;AS_URL='';return o}""")
+    if r != [None, "guide", "ai"]: fail("asRemote source handling: %r" % (r,))
     pg.screenshot(path="/tmp/coach_zh.png", full_page=True)
     errs = [e for e in errs if "tailwind" not in e.lower()]
     if errs: fail("page errors: " + "; ".join(errs[:3]))

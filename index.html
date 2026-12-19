@@ -1328,8 +1328,8 @@ async function asRemote(q,lang){
   const r=await fetch(AS_URL+'/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,lang}),signal:ac.signal});
   if(!r.ok)return null;
   const j=await r.json();
-  if(!j||typeof j.answer!=='string'||!j.answer.trim()||j.answer.length>800)return null;
-  return {text:j.answer.trim(),go:typeof j.go==='string'&&AS_ACTIONS[j.go]?j.go:null,alt:null,source:'ai'};
+  if(!j||j.source==='none'||typeof j.answer!=='string'||!j.answer.trim()||j.answer.length>800)return null;   // 'none' = the server has no answer: use the local guide
+  return {text:j.answer.trim(),go:typeof j.go==='string'&&AS_ACTIONS[j.go]?j.go:null,alt:null,source:j.source==='ai'?'ai':'guide'};
  }catch(e){return null}finally{clearTimeout(tm)}
 }
 function asMsg(who,text){

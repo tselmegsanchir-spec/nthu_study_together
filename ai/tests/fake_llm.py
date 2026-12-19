@@ -11,7 +11,7 @@ class FakeLLM:
                   {"page": int(p), "question": "Invented?", "answer": "x", "evidence": "This sentence is not on the page at all.", "topic": "ghost"},
                   {"page": 999, "question": "Wrong page?", "answer": "x", "evidence": first, "topic": "ghost2"}]
             return json.dumps({"questions": qs})
-        if "strict checker" in system and "ANSWER:" in user:
+        if "strict checker" in system and "<answer>" in user:
             return json.dumps({"supported": "ZZCRIT" not in getattr(self, "q", ""), "why": "fake"})
         if "strict checker" in system:
             n = len(re.findall(r'"i":', user))
@@ -24,8 +24,8 @@ class FakeLLM:
             return json.dumps({"answer": "not found", "page": None})
         if "site guide" in system:
             # picks the first context entry and answers with its stored text; a magic word triggers bad behaviour
-            ents = re.findall(r"\[([a-z-]+)\] Q: .*?\nA: (.*?)(?=\n\n\[|\n\nLIVE_DATA|\Z)", user, re.S)
-            q = re.search(r"Question: (.*)", user).group(1)
+            ents = re.findall(r'<entry id="([a-z-]+)">\nQ: .*?\nA: (.*?)\n</entry>', user, re.S)
+            q = re.search(r"<question>(.*?)</question>", user, re.S).group(1)
             self.q = q
             if "ZZNUM" in q: return json.dumps({"answer": "It lasts 9999 minutes.", "used": [ents[0][0]]})
             if "ZZJSON" in q: return "sorry, no json here"
