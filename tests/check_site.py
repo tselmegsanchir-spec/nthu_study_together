@@ -332,6 +332,9 @@ with sync_playwright() as p:
         const v=await asRemote('q','en');o.push(v?v.source:null)}
       window.fetch=real;AS_URL='';return o}""")
     if r != [None, "guide", "ai"]: fail("asRemote source handling: %r" % (r,))
+    pg.evaluate("openModal('m-plan')") if pg.evaluate("typeof openModal")=="function" else pg.evaluate("document.getElementById('m-plan').classList.remove('hidden')")
+    pg.keyboard.press("Escape")
+    if not pg.evaluate("document.getElementById('m-plan').classList.contains('hidden')"): fail("Escape should close the plan form")
     pg.screenshot(path="/tmp/coach_zh.png", full_page=True)
     errs = [e for e in errs if "tailwind" not in e.lower()]
     if errs: fail("page errors: " + "; ".join(errs[:3]))

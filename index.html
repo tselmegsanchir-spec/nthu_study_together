@@ -578,7 +578,7 @@ function setSkin(k){if(!SKINS[k])return;S.skin=k;save();applyTheme()}
 function setFs(f){S.fs=f=='l'?'l':'m';save();applyTheme()}
 function toggleSkin(e){e&&e.stopPropagation();const p=$('sk-pop'),o=p.classList.toggle('hidden');$('sk-btn').setAttribute('aria-expanded',String(!o))}
 document.addEventListener('click',e=>{const p=$('sk-pop');if(p&&!p.classList.contains('hidden')&&!p.contains(e.target)){p.classList.add('hidden');$('sk-btn').setAttribute('aria-expanded','false')}});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'){const p=$('sk-pop');if(p)p.classList.add('hidden')}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){const p=$('sk-pop');if(p)p.classList.add('hidden');['m-setup','m-plan'].forEach(id=>{const m=$(id);if(m&&!m.classList.contains('hidden'))closeModal(id)})}});
 function toggleTheme(){S.theme=S.theme=='dark'?'light':'dark';save();applyTheme()}
 function applyLang(){
  document.documentElement.lang=S.lang=='zh'?'zh-Hant':'en';
