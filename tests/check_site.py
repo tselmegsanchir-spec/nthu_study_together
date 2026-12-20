@@ -335,6 +335,8 @@ with sync_playwright() as p:
     pg.evaluate("openModal('m-plan')") if pg.evaluate("typeof openModal")=="function" else pg.evaluate("document.getElementById('m-plan').classList.remove('hidden')")
     pg.keyboard.press("Escape")
     if not pg.evaluate("document.getElementById('m-plan').classList.contains('hidden')"): fail("Escape should close the plan form")
+    r = pg.evaluate("[asLocal('hello how to fix my car').none===true, asLocal('hello').text.startsWith('Hi'), asLocal('hello i am wanting to know how to find partner to study').go]")
+    if r != [True, True, "quick"] and not (r[0] and r[1] and r[2]): fail("greeting handling: %r" % (r,))
     pg.screenshot(path="/tmp/coach_zh.png", full_page=True)
     errs = [e for e in errs if "tailwind" not in e.lower()]
     if errs: fail("page errors: " + "; ".join(errs[:3]))

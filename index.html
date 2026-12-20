@@ -1288,7 +1288,7 @@ function asBuild(){
 function asMatch(q){
  const n=asNorm(q);if(!n)return null;
  if(!asDocs)asBuild();
- const lang=asLang(q),hay=' '+n+' ',hs=' '+asStemStr(n)+' ',qt=new Set(asToks(n,lang)),res=[];
+ const lang=asLang(q),hay=' '+n+' ',hs=' '+asStemStr(n)+' ',qt=new Set(asToks(n,lang));let res=[];
  for(const e of KB.entries){
   let sc=0;const seen=new Set();
   for(const L of ['en','zh']){
@@ -1303,6 +1303,7 @@ function asMatch(q){
   if(sc>0)res.push({e,score:sc});
  }
  res.sort((a,b)=>b.score-a.score);
+ if(n.split(' ').length>3)res=res.filter(r=>r.e.id!='hello');   // a greeting word inside a real question is not a greeting
  if(!res.length||res[0].score<3)return null;
  const alt=res[1]&&res[1].e.id!='hello'&&res[0].e.id!='hello'&&res[1].score>=3&&res[1].score>=res[0].score*0.6?res[1].e:null;   // a greeting is never a useful 'related' suggestion
  return {e:res[0].e,score:res[0].score,alt};
