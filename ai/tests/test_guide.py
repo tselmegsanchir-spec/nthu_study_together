@@ -232,6 +232,19 @@ class Http2(unittest.TestCase):
         srv.shutdown()
         self.assertIn(503, res); self.assertIn(200, res)
 
+class TunnelSlowDns(unittest.TestCase):
+    def test_unreachable_address_is_still_returned(self):
+        import guide.tunnel as T
+        script = "import sys,time;print('https://abc-def.trycloudflare.com');sys.stdout.flush();time.sleep(30)"
+        orig = T.wait_until_reachable
+        T.wait_until_reachable = lambda url, sec: False
+        try:
+            p, url = T.start_tunnel(0, timeout=10, cmd=[sys.executable, "-c", script])
+        finally:
+            T.wait_until_reachable = orig
+        p.terminate()
+        self.assertEqual(url, "https://abc-def.trycloudflare.com")
+
 class Tunnel(unittest.TestCase):
     def test_parse(self):
         self.assertEqual(parse_tunnel_url("INF |  https://quiet-fox-12.trycloudflare.com  |"), "https://quiet-fox-12.trycloudflare.com")

@@ -53,8 +53,9 @@ def start_tunnel(port, timeout=40, binary=None, cmd=None, ready_check=True):
         seen.append(line)
         u = parse_tunnel_url(line)
         if u:
-            if ready_check and not wait_until_reachable(u, 30):
-                break
+            if ready_check and not wait_until_reachable(u, 20):
+                # Colab's own DNS is often slow for a brand-new address; the tunnel itself is fine, so keep it
+                print("note: the address was not reachable from inside Colab yet. It usually works from outside within a minute; test it in your browser: " + u + "/health")
             return p, u
     p.terminate()
     try: p.wait(timeout=5)
