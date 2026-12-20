@@ -1304,7 +1304,7 @@ function asMatch(q){
  }
  res.sort((a,b)=>b.score-a.score);
  if(!res.length||res[0].score<3)return null;
- const alt=res[1]&&res[1].score>=3&&res[1].score>=res[0].score*0.6?res[1].e:null;
+ const alt=res[1]&&res[1].e.id!='hello'&&res[0].e.id!='hello'&&res[1].score>=3&&res[1].score>=res[0].score*0.6?res[1].e:null;   // a greeting is never a useful 'related' suggestion
  return {e:res[0].e,score:res[0].score,alt};
 }
 function asLib(lang){
