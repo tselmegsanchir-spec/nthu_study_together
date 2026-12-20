@@ -329,9 +329,9 @@ with sync_playwright() as p:
     # remote guide: source "none" -> null (local guide answers); "guide" keeps no AI badge
     r = pg.evaluate("""async()=>{const o=[];const real=window.fetch;
       for(const src of ['none','guide','ai']){AS_URL='http://x';window.fetch=async()=>({ok:true,json:async()=>({answer:'Hi there',go:'quiz',source:src})});
-        const v=await asRemote('q','en');o.push(v?v.source:null)}
+        const v=await asRemote('q','en');o.push(v?(v.none?'none':v.source):null)}
       window.fetch=real;AS_URL='';return o}""")
-    if r != [None, "guide", "ai"]: fail("asRemote source handling: %r" % (r,))
+    if r != ["none", "guide", "ai"]: fail("asRemote source handling: %r" % (r,))
     pg.evaluate("openModal('m-plan')") if pg.evaluate("typeof openModal")=="function" else pg.evaluate("document.getElementById('m-plan').classList.remove('hidden')")
     pg.keyboard.press("Escape")
     if not pg.evaluate("document.getElementById('m-plan').classList.contains('hidden')"): fail("Escape should close the plan form")
